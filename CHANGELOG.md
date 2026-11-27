@@ -26,3 +26,6 @@
 
 ## 0.3.3
 - Added `npm run setup`: recreates a missing `.env` for local testing with a fixed, non-secret `APP_SECRET`, so a lost `.env` file can never again lock you out of an admin account created earlier on the same machine. Never run this on a real server — generate a unique random `APP_SECRET` there instead.
+
+## 0.4.0
+- Added support for hosted MySQL providers that require TLS (e.g. TiDB Cloud, PlanetScale): set `DATABASE_SSL=true` alongside `DATABASE_URL`. Also set a 60-second idle timeout on the connection pool so long-idle connections aren't silently dropped by the provider.
