@@ -1,0 +1,23 @@
+"use client";
+import { useActionState, useState } from "react";
+import { submitEnquiry, type FormState } from "@/app/contact/actions";
+import { services } from "@/content/site";
+export function EnquiryForm() {
+  const [state, action, pending] = useActionState<FormState, FormData>(submitEnquiry, {});
+  const [ts] = useState(() => Date.now());
+  if (state.ok) return <p className="ok" role="status">Thank you — your enquiry has been received. Reference: <strong>{state.reference}</strong>. A confirmation email is on its way.</p>;
+  return (
+    <form className="f" action={action} noValidate>
+      <input type="hidden" name="ts" value={ts} />
+      <div className="hp" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
+      <label>Name<input name="name" required minLength={2} maxLength={120} autoComplete="name" /></label>
+      <label>Email<input name="email" type="email" required autoComplete="email" /></label>
+      <label>Phone (optional)<input name="phone" type="tel" autoComplete="tel" /></label>
+      <label>What do you need?<select name="service" defaultValue=""><option value="">Not sure yet</option>{services.map((s) => <option key={s.slug}>{s.title}</option>)}</select></label>
+      <label>Tell me about your project<textarea name="message" rows={6} required minLength={10} maxLength={5000} /></label>
+      <label><span>Request type</span><select name="kind" defaultValue="enquiry"><option value="enquiry">Project enquiry</option><option value="callback">Request a callback</option></select></label>
+      {state.error && <p className="err" role="alert">{state.error}</p>}
+      <button className="btn" disabled={pending}>{pending ? "Sending…" : "Send enquiry"}</button>
+    </form>
+  );
+}
