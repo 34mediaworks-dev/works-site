@@ -23,6 +23,6 @@ export async function saveSeo(_: ActionState, fd: FormData): Promise<ActionState
   if (existing.length) await db().update(schema.seoMeta).set(values).where(eq(schema.seoMeta.path, v.path));
   else await db().insert(schema.seoMeta).values({ path: v.path, ...values });
   await logActivity(s.uid, "seo.update", "seo_meta", v.path);
-  revalidatePath(v.path); revalidatePath("/admin/seo");
+  revalidatePath(v.path); revalidatePath("/admin/settings");
   return { ok: true, message: `SEO for ${v.path === "/" ? "the home page" : v.path} saved.` };
 }

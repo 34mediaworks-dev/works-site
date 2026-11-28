@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "@/db";
 import { requireAdmin, logActivity } from "@/lib/auth";
+import { projects as starter } from "@/content/site";
 import { isSlug, isImageRef, isVideoLink, isDuplicateKeyError, parseTags, issueText } from "@/lib/validate";
 const opt = (label: string, max: number) => z.string().trim().max(max, `${label} is too long (max ${max} characters).`).optional().or(z.literal(""));
 const form = z.object({
@@ -39,7 +40,7 @@ export async function saveProject(_: ActionState, fd: FormData): Promise<ActionS
       }
     } else { const [r] = await db().insert(schema.projects).values(values).$returningId(); await logActivity(s.uid, "project.create", "project", r.id); }
   } catch (e) { return { error: isDuplicateKeyError(e) ? `The slug “${v.slug}” is already used by another project. Choose a different one.` : "Could not save — nothing was changed. Please try again." }; }
-  revalidatePath("/admin/projects"); revalidatePath("/admin/slots"); revalidatePath("/work"); revalidatePath("/"); revalidatePath(`/work/${v.slug}`);
+  revalidatePath("/admin/projects"); revalidatePath("/admin/media"); revalidatePath("/work"); revalidatePath("/"); revalidatePath(`/work/${v.slug}`);
   return { ok: true, message: v.id ? `“${v.title}” updated.` : `“${v.title}” added${v.published ? " and live on the site" : " as a draft"}.` };
 }
 export async function deleteProject(_: ActionState, fd: FormData): Promise<ActionState> {
@@ -50,7 +51,7 @@ export async function deleteProject(_: ActionState, fd: FormData): Promise<Actio
   await db().delete(schema.projects).where(eq(schema.projects.id, id.data));
   await db().delete(schema.contentBlocks).where(eq(schema.contentBlocks.key, `slot.project.${p.slug}`)).catch(() => {});
   await logActivity(s.uid, "project.delete", "project", id.data, { slug: p.slug });
-  revalidatePath("/admin/projects"); revalidatePath("/admin/slots"); revalidatePath("/work"); revalidatePath("/"); revalidatePath(`/work/${p.slug}`);
+  revalidatePath("/admin/projects"); revalidatePath("/admin/media"); revalidatePath("/work"); revalidatePath("/"); revalidatePath(`/work/${p.slug}`);
   return { ok: true, message: `“${p.title}” deleted.` };
 }
 export async function togglePublished(_: ActionState, fd: FormData): Promise<ActionState> {
@@ -63,4 +64,17 @@ export async function togglePublished(_: ActionState, fd: FormData): Promise<Act
   await logActivity(s.uid, "project.publish", "project", id.data, { published });
   revalidatePath("/admin/projects"); revalidatePath("/work"); revalidatePath("/"); revalidatePath(`/work/${p.slug}`);
   return { ok: true, message: published ? "Published." : "Hidden from the site." };
+}
+
+/** One-time: copies the built-in starter projects into the database so every one of them can be edited, hidden or deleted. */
+export async function importStarterProjects(_: ActionState, _fd: FormData): Promise<ActionState> {
+  const s = await requireAdmin();
+  const [existing] = await db().select({ id: schema.projects.id }).from(schema.projects).limit(1);
+  if (existing) return { error: "Projects are already editable — nothing to import." };
+  try {
+    await db().insert(schema.projects).values(starter.map((p, i) => ({ slug: p.slug, title: p.title, client: p.client, summary: p.summary, body: p.body.join("\n\n"), coverPath: `/images/${p.cover}.webp`, coverAlt: p.alt, role: p.role, tags: p.tags.join(", "), published: true, sortOrder: i })));
+  } catch { return { error: "Could not import the starter projects. Nothing was changed." }; }
+  await logActivity(s.uid, "project.import_starter", "project", undefined, { count: starter.length });
+  revalidatePath("/admin/projects"); revalidatePath("/work"); revalidatePath("/");
+  return { ok: true, message: `${starter.length} starter projects are now editable below.` };
 }

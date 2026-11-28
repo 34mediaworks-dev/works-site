@@ -3,9 +3,8 @@ import { useEffect, useState } from "react";
 import { useActionForm } from "@/components/useActionForm";
 import { track } from "@vercel/analytics";
 import { submitEnquiry, type FormState } from "@/app/contact/actions";
-import { services } from "@/content/site";
 import { pushDataLayerEvent } from "@/components/GoogleTagManager";
-export function EnquiryForm() {
+export function EnquiryForm({ services }: { services: { slug: string; title: string }[] }) {
   const f = useActionForm<FormState>(submitEnquiry, {});
   const state = f.state;
   const [ts] = useState(() => Date.now());

@@ -21,3 +21,13 @@ test("duplicate key detection through wrapped errors", () => {
   assert.ok(isDuplicateKeyError({ code: "ER_DUP_ENTRY" })); assert.ok(isDuplicateKeyError(new Error("Failed query", { cause: { errno: 1062 } })));
   assert.ok(!isDuplicateKeyError(new Error("connection lost"))); assert.ok(!isDuplicateKeyError(null));
 });
+import { parseNumbers, parseLines } from "../src/lib/validate";
+test("numbers strip parsing", () => {
+  assert.deepEqual(parseNumbers("60+ | Projects\n06 | Years of creative experience").rows, [["60+", "Projects"], ["06", "Years of creative experience"]]);
+  assert.ok(parseNumbers("Projects only").error); assert.ok(parseNumbers("").error); assert.ok(parseNumbers(Array.from({ length: 7 }, (_, i) => `${i} | x`).join("\n")).error);
+  assert.ok(parseNumbers("this-number-is-too-long | x").error);
+});
+test("expertise lines", () => {
+  assert.deepEqual(parseLines("a\n\nb\na", 12, 80).lines, ["a", "b"]);
+  assert.ok(parseLines("", 12, 80).error); assert.ok(parseLines("x".repeat(81), 12, 80).error); assert.ok(parseLines(Array.from({ length: 13 }, (_, i) => "l" + i).join("\n"), 12, 80).error);
+});

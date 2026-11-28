@@ -27,6 +27,6 @@ export async function saveSettings(_: ActionState, fd: FormData): Promise<Action
   for (const r of toSave) await db().insert(schema.settings).values(r).onDuplicateKeyUpdate({ set: { value: r.value } });
   for (const k of toClear) await db().delete(schema.settings).where(eq(schema.settings.key, k));
   await logActivity(s.uid, "settings.update", "settings", undefined, { saved: toSave.map((r) => r.key), cleared: toClear });
-  revalidatePath("/", "layout");
+  revalidatePath("/", "layout"); revalidatePath("/admin/settings");
   return { ok: true, message: `Settings saved${toClear.length ? ` (${toClear.length} blank field${toClear.length === 1 ? "" : "s"} reset to the built-in default)` : ""}.` };
 }

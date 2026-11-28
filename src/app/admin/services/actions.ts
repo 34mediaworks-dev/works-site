@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "@/db";
 import { requireAdmin, logActivity } from "@/lib/auth";
+import { services as starter } from "@/content/site";
 import { isSlug, isDuplicateKeyError, issueText } from "@/lib/validate";
 const form = z.object({
   id: z.coerce.number().int().positive().optional(),
@@ -36,4 +37,17 @@ export async function deleteService(_: ActionState, fd: FormData): Promise<Actio
   await db().delete(schema.services).where(eq(schema.services.id, id.data)); await logActivity(s.uid, "service.delete", "service", id.data);
   revalidatePath("/admin/services"); revalidatePath("/services");
   return { ok: true, message: `“${row.title}” deleted.` };
+}
+
+/** One-time: copies the built-in starter services into the database so every one of them can be edited, hidden or deleted. */
+export async function importStarterServices(_: ActionState, _fd: FormData): Promise<ActionState> {
+  const s = await requireAdmin();
+  const [existing] = await db().select({ id: schema.services.id }).from(schema.services).limit(1);
+  if (existing) return { error: "Services are already editable — nothing to import." };
+  try {
+    await db().insert(schema.services).values(starter.map((x, i) => ({ slug: x.slug, title: x.title, description: x.text, published: true, sortOrder: i })));
+  } catch { return { error: "Could not import the starter services. Nothing was changed." }; }
+  await logActivity(s.uid, "service.import_starter", "service", undefined, { count: starter.length });
+  revalidatePath("/admin/services"); revalidatePath("/services");
+  return { ok: true, message: `${starter.length} starter services are now editable below.` };
 }

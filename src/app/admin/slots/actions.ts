@@ -27,6 +27,6 @@ export async function saveSlot(_: SlotState, fd: FormData): Promise<SlotState> {
     await logActivity(s.uid, "slot.update", "media_slot", name, { items: items.length, mode: data.mode });
   }
   for (const p of ["/", "/about", "/work"]) revalidatePath(p);
-  revalidatePath("/work/[slug]", "page"); revalidatePath("/admin/slots");
+  revalidatePath("/work/[slug]", "page"); revalidatePath("/admin/media");
   return { ok: true, message: items.length === 0 ? "Cleared — this place now shows the original picture." : `Saved ${items.length} item${items.length === 1 ? "" : "s"}. Live on the site within about a minute.` };
 }

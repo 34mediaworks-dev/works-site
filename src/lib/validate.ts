@@ -35,3 +35,23 @@ export function isDuplicateKeyError(e: unknown): boolean {
 }
 /** Joins zod issue messages (we write friendly ones on every rule) without repeats. */
 export const issueText = (issues: { message: string }[]) => [...new Set(issues.map((i) => i.message))].join(" ");
+
+/** "value | label" per line, e.g. "60+ | Projects". */
+export function parseNumbers(text: string): { rows: [string, string][]; error?: string } {
+  const rows: [string, string][] = [];
+  for (const [i, line] of text.split("\n").map((l) => l.trim()).entries()) {
+    if (!line) continue;
+    const m = /^(.{1,12}?)\s*\|\s*(.{1,40})$/.exec(line);
+    if (!m) return { rows, error: `Line ${i + 1} should look like “60+ | Projects” (a short number, a bar, then a label).` };
+    rows.push([m[1].trim(), m[2].trim()]);
+  }
+  if (rows.length < 1 || rows.length > 6) return { rows, error: "Add between 1 and 6 lines." };
+  return { rows };
+}
+/** One item per line, trimmed and de-duplicated. */
+export function parseLines(text: string, max: number, maxLen: number): { lines: string[]; error?: string } {
+  const lines = [...new Set(text.split("\n").map((l) => l.trim()).filter(Boolean))];
+  if (lines.length < 1 || lines.length > max) return { lines, error: `Add between 1 and ${max} lines (one per line).` };
+  if (lines.some((l) => l.length > maxLen)) return { lines, error: `Each line must be ${maxLen} characters or fewer.` };
+  return { lines };
+}
