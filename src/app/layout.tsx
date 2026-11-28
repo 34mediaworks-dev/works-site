@@ -5,6 +5,8 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import { SITE } from "@/content/site";
 import { GoogleTagManagerScript, GoogleTagManagerNoscript } from "@/components/GoogleTagManager";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
+import { getSite } from "@/lib/content";
 
 const base = process.env.SITE_URL ?? "http://localhost:3000";
 
@@ -16,7 +18,8 @@ export const metadata: Metadata = {
 };
 const nav = [["/about", "About"], ["/work", "Work"], ["/services", "Services"], ["/contact", "Contact"]];
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const site = await getSite();
   return (
     <html lang="en-IN">
       <body>
@@ -29,13 +32,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </header>
           <main id="main">{children}</main>
           <footer className="site">
-            <span>© {new Date().getFullYear()} {SITE.name} · {SITE.person} · {SITE.handle}</span>
+            <span>© {new Date().getFullYear()} {SITE.name} · {SITE.person} · <a href={site.instagram} target="_blank" rel="noopener noreferrer">{site.handle}</a></span>
             <span><Link href="/privacy-policy">Privacy</Link> · <Link href="/terms">Terms</Link></span>
           </footer>
         </div>
         <Analytics />
         <SpeedInsights />
         <GoogleTagManagerScript />
+        <WhatsAppButton phone={site.phone} />
       </body>
     </html>
   );
