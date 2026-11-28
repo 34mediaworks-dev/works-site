@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { EnquiryForm } from "@/components/EnquiryForm";
+import { BookCallButton } from "@/components/BookCallButton";
 import { getContent, getSite, withSeo } from "@/lib/content";
 
 export const revalidate = 60;
@@ -10,5 +11,6 @@ export default async function Contact() {
     <p className="lead">{lead}</p>
     <section className="split"><EnquiryForm />
       <address style={{ fontStyle: "normal" }}><h2 style={{ fontSize: "1.5rem" }}>My Contact</h2>
-        <p>{site.person}<br /><a href={`tel:${site.phone.replace(/\s/g, "")}`}>{site.phone}</a><br /><a href={`mailto:${site.email}`}>{site.email}</a><br /><a href={site.instagram} target="_blank" rel="noopener noreferrer">{site.handle}</a><br /><a href={`https://wa.me/${site.phone.replace(/[^\d]/g, "")}`} target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></p></address></section></>);
+        <p>{site.person}<br /><a href={`tel:${site.phone.replace(/\s/g, "")}`}>{site.phone}</a><br /><a href={`mailto:${site.email}`}>{site.email}</a><br /><a href={site.instagram} target="_blank" rel="noopener noreferrer">{site.handle}</a><br /><a href={`https://wa.me/${site.phone.replace(/[^\d]/g, "")}`} target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></p>
+        <p><BookCallButton url={site.bookingUrl} /></p></address></section></>);
 }

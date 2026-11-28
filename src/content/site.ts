@@ -1,5 +1,5 @@
 import img from "./images.json";
-export const SITE = { name: ".WORKS", person: "Yogeshwar R", handle: "@Framestalks.works", email: "Yogeshwarramesh34@gmail.com", phone: "+91 9686780337", tagline: "I create visual stories that connect people, places, culture and ideas.", instagram: "https://www.instagram.com/framestalks.works" };
+export const SITE = { name: ".WORKS", person: "Yogeshwar R", handle: "@Framestalks.works", email: "Yogeshwarramesh34@gmail.com", phone: "+91 9686780337", tagline: "I create visual stories that connect people, places, culture and ideas.", instagram: "https://www.instagram.com/framestalks.works", bookingUrl: "https://calendly.com/works34" };
 export type ImgKey = keyof typeof img;
 export const image = (k: ImgKey) => ({ src: `/images/${k}.webp`, width: img[k][0], height: img[k][1] });
 

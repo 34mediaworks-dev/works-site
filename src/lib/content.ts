@@ -67,7 +67,7 @@ export async function getSettings() {
 export async function getSetting(key: (typeof SETTING_FIELDS)[number]["key"]) { return (await getSettings())[key]; }
 export async function getSite() {
   const s = await getSettings();
-  return { name: SITE.name, person: SITE.person, email: s.email || SITE.email, phone: s.phone || SITE.phone, handle: s.handle || SITE.handle, instagram: s.instagram || SITE.instagram };
+  return { name: SITE.name, person: SITE.person, email: s.email || SITE.email, phone: s.phone || SITE.phone, handle: s.handle || SITE.handle, instagram: s.instagram || SITE.instagram, bookingUrl: s.booking_url || SITE.bookingUrl };
 }
 
 /** Applies a title/description/image override saved in Admin → SEO for this path, over sensible page defaults. */
