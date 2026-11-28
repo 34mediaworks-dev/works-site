@@ -11,14 +11,14 @@ async function safe<T>(fn: () => Promise<T>, fallback: T): Promise<T> { try { re
 export const splitParas = (s?: string | null) => (s ?? "").split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
 export const joinParas = (ps: string[]) => ps.join("\n\n");
 
-export type Project = { id?: number; slug: string; title: string; client: string; cover: string; alt: string; tags: string[]; role: string; summary: string; body: string[]; videoUrl: string; published?: boolean };
-export type Service = { id?: number; slug: string; title: string; text: string; published?: boolean };
+export type Project = { id?: number; slug: string; title: string; client: string; cover: string; alt: string; tags: string[]; role: string; summary: string; body: string[]; videoUrl: string; published?: boolean; sortOrder?: number };
+export type Service = { id?: number; slug: string; title: string; text: string; published?: boolean; sortOrder?: number };
 
 const STATIC_PROJECTS: Project[] = staticProjects.map((p) => ({ slug: p.slug, title: p.title, client: p.client, cover: `/images/${p.cover}.webp`, alt: p.alt, tags: p.tags, role: p.role, summary: p.summary, body: p.body, videoUrl: "" }));
 const STATIC_SERVICES: Service[] = staticServices.map((s) => ({ slug: s.slug, title: s.title, text: s.text }));
 
 function fromRow(r: typeof schema.projects.$inferSelect): Project {
-  return { id: r.id, slug: r.slug, title: r.title, client: r.client ?? "", cover: r.coverPath || "/images/hero-tower-birds.webp", alt: r.coverAlt || r.title, tags: (r.tags ?? "").split(",").map((t) => t.trim()).filter(Boolean), role: r.role ?? "", summary: r.summary ?? "", body: splitParas(r.body), videoUrl: r.videoUrl ?? "", published: r.published };
+  return { id: r.id, slug: r.slug, title: r.title, client: r.client ?? "", cover: r.coverPath || "/images/hero-tower-birds.webp", alt: r.coverAlt || r.title, tags: (r.tags ?? "").split(",").map((t) => t.trim()).filter(Boolean), role: r.role ?? "", summary: r.summary ?? "", body: splitParas(r.body), videoUrl: r.videoUrl ?? "", published: r.published, sortOrder: r.sortOrder };
 }
 /** Uses the database once it has any projects; otherwise the built-in starter content, so the site never shows empty pages. */
 export async function getAllProjectsAdmin(): Promise<Project[]> {
@@ -32,7 +32,7 @@ export async function getProjects(): Promise<Project[]> {
 }
 export async function getProject(slug: string) { return (await getProjects()).find((p) => p.slug === slug); }
 
-function svcFromRow(r: typeof schema.services.$inferSelect): Service { return { id: r.id, slug: r.slug, title: r.title, text: r.description ?? "", published: r.published }; }
+function svcFromRow(r: typeof schema.services.$inferSelect): Service { return { id: r.id, slug: r.slug, title: r.title, text: r.description ?? "", published: r.published, sortOrder: r.sortOrder }; }
 export async function getAllServicesAdmin(): Promise<Service[]> {
   const rows = await safe(async () => db().select().from(schema.services).orderBy(asc(schema.services.sortOrder), asc(schema.services.id)), []);
   return rows.map(svcFromRow);

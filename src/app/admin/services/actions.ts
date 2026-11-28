@@ -4,20 +4,36 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "@/db";
 import { requireAdmin, logActivity } from "@/lib/auth";
-const form = z.object({ id: z.coerce.number().int().optional(), slug: z.string().trim().min(2).max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Lowercase letters, numbers and hyphens only"), title: z.string().trim().min(2).max(160), description: z.string().trim().max(1000).optional().or(z.literal("")), published: z.coerce.boolean().optional(), sortOrder: z.coerce.number().int().default(0) });
-export type ActionState = { ok?: boolean; error?: string };
+import { isSlug, isDuplicateKeyError, issueText } from "@/lib/validate";
+const form = z.object({
+  id: z.coerce.number().int().positive().optional(),
+  slug: z.string().trim().min(2, "Slug must be at least 2 characters.").max(80, "Slug is too long (max 80).").refine(isSlug, "Slug: use lowercase letters, numbers and single hyphens only."),
+  title: z.string().trim().min(2, "Title must be at least 2 characters.").max(160, "Title is too long (max 160)."),
+  description: z.string().trim().min(10, "Add a description of at least 10 characters.").max(1000, "Description is too long (max 1000 characters)."),
+  published: z.coerce.boolean().optional(),
+  sortOrder: z.coerce.number({ invalid_type_error: "Order must be a number." }).int("Order must be a whole number.").min(-1000, "Order must be between -1000 and 1000.").max(1000, "Order must be between -1000 and 1000.").default(0),
+});
+export type ActionState = { ok?: boolean; error?: string; message?: string };
 export async function saveService(_: ActionState, fd: FormData): Promise<ActionState> {
   const s = await requireAdmin(); const parsed = form.safeParse(Object.fromEntries(fd));
-  if (!parsed.success) return { error: parsed.error.issues.map((i) => i.message).join(" ") };
-  const v = parsed.data; const values = { slug: v.slug, title: v.title, description: v.description || null, published: v.published ?? true, sortOrder: v.sortOrder };
+  if (!parsed.success) return { error: issueText(parsed.error.issues) };
+  const v = parsed.data; const values = { slug: v.slug, title: v.title, description: v.description, published: !!v.published, sortOrder: v.sortOrder };
   try {
-    if (v.id) { await db().update(schema.services).set(values).where(eq(schema.services.id, v.id)); await logActivity(s.uid, "service.update", "service", v.id); }
-    else { const [r] = await db().insert(schema.services).values(values).$returningId(); await logActivity(s.uid, "service.create", "service", r.id); }
-  } catch { return { error: "Could not save. Check the slug is unique." }; }
-  revalidatePath("/admin/services"); revalidatePath("/services"); return { ok: true };
-}
-export async function deleteService(fd: FormData) {
-  const s = await requireAdmin(); const id = z.coerce.number().int().parse(fd.get("id"));
-  await db().delete(schema.services).where(eq(schema.services.id, id)); await logActivity(s.uid, "service.delete", "service", id);
+    if (v.id) {
+      const [old] = await db().select({ id: schema.services.id }).from(schema.services).where(eq(schema.services.id, v.id)).limit(1);
+      if (!old) return { error: "That service no longer exists — reload the page." };
+      await db().update(schema.services).set(values).where(eq(schema.services.id, v.id)); await logActivity(s.uid, "service.update", "service", v.id);
+    } else { const [r] = await db().insert(schema.services).values(values).$returningId(); await logActivity(s.uid, "service.create", "service", r.id); }
+  } catch (e) { return { error: isDuplicateKeyError(e) ? `The slug “${v.slug}” is already used by another service.` : "Could not save — nothing was changed. Please try again." }; }
   revalidatePath("/admin/services"); revalidatePath("/services");
+  return { ok: true, message: v.id ? `“${v.title}” updated.` : `“${v.title}” added${v.published ? " and live on the site" : " as hidden"}.` };
+}
+export async function deleteService(_: ActionState, fd: FormData): Promise<ActionState> {
+  const s = await requireAdmin(); const id = z.coerce.number().int().positive().safeParse(fd.get("id"));
+  if (!id.success) return { error: "Invalid service." };
+  const [row] = await db().select({ title: schema.services.title }).from(schema.services).where(eq(schema.services.id, id.data)).limit(1);
+  if (!row) return { error: "That service was already deleted." };
+  await db().delete(schema.services).where(eq(schema.services.id, id.data)); await logActivity(s.uid, "service.delete", "service", id.data);
+  revalidatePath("/admin/services"); revalidatePath("/services");
+  return { ok: true, message: `“${row.title}” deleted.` };
 }

@@ -2,12 +2,12 @@ import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { sha256 } from "./crypto";
 export const enquirySchema = z.object({
-  name: z.string().trim().min(2).max(120),
-  email: z.string().trim().email().max(255),
-  phone: z.string().trim().max(40).regex(/^[0-9+()\-\s]*$/).optional().or(z.literal("")),
-  service: z.string().trim().max(80).optional().or(z.literal("")),
-  message: z.string().trim().min(10).max(5000),
-  kind: z.enum(["enquiry", "callback"]).default("enquiry"),
+  name: z.string().trim().min(2, "Please enter your name (at least 2 characters).").max(120, "Your name is too long (max 120 characters)."),
+  email: z.string().trim().email("Please enter a valid email address, like name@example.com.").max(255, "That email address is too long."),
+  phone: z.string().trim().max(40, "Phone number is too long.").regex(/^[0-9+()\-\s]*$/, "Phone can only contain digits, spaces, + ( ) and -.").optional().or(z.literal("")),
+  service: z.string().trim().max(80, "Service name is too long.").optional().or(z.literal("")),
+  message: z.string().trim().min(10, "Please tell us a little more — at least 10 characters.").max(5000, "Your message is too long (max 5000 characters)."),
+  kind: z.enum(["enquiry", "callback"], { errorMap: () => ({ message: "Choose a request type." }) }).default("enquiry"),
   website: z.string().max(0).optional(), // honeypot: must stay empty
   ts: z.coerce.number(),                  // form render time, for min-fill-time check
 });

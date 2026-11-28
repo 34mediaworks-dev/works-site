@@ -5,17 +5,29 @@ import { z } from "zod";
 import { db, schema } from "@/db";
 import { requireAdmin, logActivity } from "@/lib/auth";
 import { dispatchNotifications } from "@/lib/enquiry";
+export type ActionState = { ok?: boolean; error?: string; message?: string };
 const idSchema = z.coerce.number().int().positive();
-export async function updateEnquiry(fd: FormData) {
-  const s = await requireAdmin(); const id = idSchema.parse(fd.get("id"));
-  const status = z.enum(["new", "in_progress", "replied", "closed", "spam"]).parse(fd.get("status"));
-  const notes = z.string().max(5000).parse(fd.get("notes") ?? "");
-  await db().update(schema.enquiries).set({ status, adminNotes: notes }).where(eq(schema.enquiries.id, id));
-  await logActivity(s.uid, "enquiry.update", "enquiry", id, { status });
-  revalidatePath(`/admin/enquiries/${id}`);
+export async function updateEnquiry(_: ActionState, fd: FormData): Promise<ActionState> {
+  const s = await requireAdmin(); const id = idSchema.safeParse(fd.get("id"));
+  const status = z.enum(["new", "in_progress", "replied", "closed", "spam"]).safeParse(fd.get("status"));
+  const notes = z.string().max(5000, "Notes are too long (max 5000 characters).").safeParse(String(fd.get("notes") ?? ""));
+  if (!id.success) return { error: "Invalid enquiry." };
+  if (!status.success) return { error: "Choose a valid status." };
+  if (!notes.success) return { error: notes.error.issues[0].message };
+  const [e] = await db().select({ id: schema.enquiries.id }).from(schema.enquiries).where(eq(schema.enquiries.id, id.data)).limit(1);
+  if (!e) return { error: "That enquiry no longer exists." };
+  await db().update(schema.enquiries).set({ status: status.data, adminNotes: notes.data.trim() || null }).where(eq(schema.enquiries.id, id.data));
+  await logActivity(s.uid, "enquiry.update", "enquiry", id.data, { status: status.data });
+  revalidatePath(`/admin/enquiries/${id.data}`); revalidatePath("/admin/enquiries");
+  return { ok: true, message: `Saved — status is now “${status.data.replace("_", " ")}”.` };
 }
-export async function retryEmails(fd: FormData) {
-  const s = await requireAdmin(); const id = idSchema.parse(fd.get("id"));
-  await dispatchNotifications(id); await logActivity(s.uid, "enquiry.retry_emails", "enquiry", id);
-  revalidatePath(`/admin/enquiries/${id}`);
+export async function retryEmails(_: ActionState, fd: FormData): Promise<ActionState> {
+  const s = await requireAdmin(); const id = idSchema.safeParse(fd.get("id"));
+  if (!id.success) return { error: "Invalid enquiry." };
+  try { await dispatchNotifications(id.data); } catch { return { error: "Couldn't reach the email service. Nothing was changed — try again shortly." }; }
+  await logActivity(s.uid, "enquiry.retry_emails", "enquiry", id.data);
+  const notes = await db().select({ status: schema.notifications.status }).from(schema.notifications).where(eq(schema.notifications.enquiryId, id.data));
+  revalidatePath(`/admin/enquiries/${id.data}`);
+  const failed = notes.filter((n) => n.status !== "sent").length;
+  return failed ? { error: `${failed} email${failed === 1 ? "" : "s"} still not sent — check RESEND_API_KEY and the sender domain.` } : { ok: true, message: "All emails for this enquiry have been sent." };
 }

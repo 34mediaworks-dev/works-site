@@ -1,17 +1,19 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
 import { db, schema } from "@/db";
 import { requireAdmin, logActivity } from "@/lib/auth";
 import { CONTENT, type ContentKey } from "@/lib/content";
-export type ActionState = { ok?: boolean; error?: string };
+export type ActionState = { ok?: boolean; error?: string; message?: string };
 export async function saveContent(_: ActionState, fd: FormData): Promise<ActionState> {
   const s = await requireAdmin();
-  const key = z.string().parse(fd.get("key")) as ContentKey;
+  const key = String(fd.get("key") ?? "");
   if (!(key in CONTENT)) return { error: "Unknown content block." };
-  const value = z.string().trim().min(1).max(8000).parse(fd.get("value"));
+  const def = CONTENT[key as ContentKey];
+  const value = String(fd.get("value") ?? "").trim();
+  if (value.length < 5) return { error: "This can't be empty or just a few letters — write at least 5 characters." };
+  if (value.length > (def.long ? 8000 : 300)) return { error: `Too long: this field allows up to ${def.long ? 8000 : 300} characters (you have ${value.length}).` };
   await db().insert(schema.contentBlocks).values({ key, value }).onDuplicateKeyUpdate({ set: { value } });
   await logActivity(s.uid, "content.update", "content_block", key);
   revalidatePath("/"); revalidatePath("/about"); revalidatePath("/work"); revalidatePath("/services"); revalidatePath("/contact"); revalidatePath("/admin/content");
-  return { ok: true };
+  return { ok: true, message: "Saved. Live on the site within about a minute." };
 }
