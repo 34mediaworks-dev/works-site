@@ -6,7 +6,7 @@ import { deleteMedia } from "./actions";
 export default async function Media() {
   const rows = await db().select().from(schema.media).orderBy(desc(schema.media.createdAt)).limit(200).catch(() => []);
   return <AdminShell title="Media">
-    <p className="lead">Uploaded files are saved on this server’s own disk, in <code>public/uploads/</code> — on some hosts (including some Node.js hosting plans) that storage does not survive a redeploy, so keep a copy of anything important on your own computer too.</p>
+    <p className="lead">Uploaded files are saved to {process.env.BLOB_READ_WRITE_TOKEN ? "Vercel Blob storage, which persists across redeploys." : "this server's own disk, in public/uploads/ — on some hosts that storage does not survive a redeploy, so keep a copy of anything important on your own computer too."}</p>
     <h2 style={{ fontSize: "1.5rem" }}>Upload an image</h2>
     <MediaUploadForm />
     {rows.length > 0 && <><h2 style={{ fontSize: "1.5rem", marginTop: "2.5rem" }}>Uploaded images</h2>
