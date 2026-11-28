@@ -1,7 +1,8 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { db, schema } from "@/db";
-import { requireAdmin, logActivity } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
+import { recordChange, snapshot } from "@/lib/history";
 import { CONTENT, type ContentKey } from "@/lib/content";
 import { parseNumbers, parseLines } from "@/lib/validate";
 export type ActionState = { ok?: boolean; error?: string; message?: string };
@@ -16,8 +17,9 @@ export async function saveContent(_: ActionState, fd: FormData): Promise<ActionS
   if (key === "home.numbers") { const r = parseNumbers(value); if (r.error) return { error: r.error }; }
   if (key === "about.expertise") { const r = parseLines(value, 12, 80); if (r.error) return { error: r.error }; }
   if (key === "home.heading" && !/^[^*]*(\*[^*]+\*[^*]*)*$/.test(value)) return { error: "Stars must come in pairs around a word, like *Creative*." };
+  const before = await snapshot("content_block", key);
   await db().insert(schema.contentBlocks).values({ key, value }).onDuplicateKeyUpdate({ set: { value } });
-  await logActivity(s.uid, "content.update", "content_block", key);
+  await recordChange(s.uid, "content_block", key, before, await snapshot("content_block", key), `Page text: ${def.label}`);
   revalidatePath("/"); revalidatePath("/about"); revalidatePath("/work"); revalidatePath("/services"); revalidatePath("/contact"); revalidatePath("/privacy-policy"); revalidatePath("/terms"); revalidatePath("/admin/content");
   return { ok: true, message: "Saved. Live on the site within about a minute." };
 }

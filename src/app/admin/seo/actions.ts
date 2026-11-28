@@ -3,7 +3,8 @@ import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "@/db";
-import { requireAdmin, logActivity } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
+import { recordChange, snapshot } from "@/lib/history";
 import { SEO_PATHS } from "@/lib/content";
 import { isImageRef, issueText } from "@/lib/validate";
 export type ActionState = { ok?: boolean; error?: string; message?: string };
@@ -18,11 +19,12 @@ export async function saveSeo(_: ActionState, fd: FormData): Promise<ActionState
   if (!parsed.success) return { error: issueText(parsed.error.issues) };
   const v = parsed.data;
   if (v.description && v.description.length < 50) return { error: "Meta description should be at least 50 characters so search engines can use it (or leave it blank for the default)." };
+  const before = await snapshot("seo_meta", v.path);
   const existing = await db().select({ id: schema.seoMeta.id }).from(schema.seoMeta).where(eq(schema.seoMeta.path, v.path)).limit(1);
   const values = { title: v.title || null, description: v.description || null, ogImage: v.ogImage || null };
   if (existing.length) await db().update(schema.seoMeta).set(values).where(eq(schema.seoMeta.path, v.path));
   else await db().insert(schema.seoMeta).values({ path: v.path, ...values });
-  await logActivity(s.uid, "seo.update", "seo_meta", v.path);
+  await recordChange(s.uid, "seo_meta", v.path, before, await snapshot("seo_meta", v.path), `Search appearance of ${v.path}`);
   revalidatePath(v.path); revalidatePath("/admin/settings");
   return { ok: true, message: `SEO for ${v.path === "/" ? "the home page" : v.path} saved.` };
 }

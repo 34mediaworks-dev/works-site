@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "@/db";
 import { requireAdmin, logActivity } from "@/lib/auth";
+import { recordChange, snapshot } from "@/lib/history";
 import { dispatchNotifications } from "@/lib/enquiry";
 export type ActionState = { ok?: boolean; error?: string; message?: string };
 const idSchema = z.coerce.number().int().positive();
@@ -16,8 +17,9 @@ export async function updateEnquiry(_: ActionState, fd: FormData): Promise<Actio
   if (!notes.success) return { error: notes.error.issues[0].message };
   const [e] = await db().select({ id: schema.enquiries.id }).from(schema.enquiries).where(eq(schema.enquiries.id, id.data)).limit(1);
   if (!e) return { error: "That enquiry no longer exists." };
+  const before = await snapshot("enquiry", id.data);
   await db().update(schema.enquiries).set({ status: status.data, adminNotes: notes.data.trim() || null }).where(eq(schema.enquiries.id, id.data));
-  await logActivity(s.uid, "enquiry.update", "enquiry", id.data, { status: status.data });
+  await recordChange(s.uid, "enquiry", id.data, before, await snapshot("enquiry", id.data), `Enquiry ${id.data} (status/notes)`);
   revalidatePath(`/admin/enquiries/${id.data}`); revalidatePath("/admin/enquiries");
   return { ok: true, message: `Saved — status is now “${status.data.replace("_", " ")}”.` };
 }

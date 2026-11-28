@@ -4,6 +4,8 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "@/db";
 import { requireAdmin, logActivity } from "@/lib/auth";
+import { recordChange, snapshot } from "@/lib/history";
+import type { Snap } from "@/lib/history-pure";
 import { projects as starter } from "@/content/site";
 import { isSlug, isImageRef, isVideoLink, isDuplicateKeyError, parseTags, issueText } from "@/lib/validate";
 const opt = (label: string, max: number) => z.string().trim().max(max, `${label} is too long (max ${max} characters).`).optional().or(z.literal(""));
@@ -29,17 +31,20 @@ export async function saveProject(_: ActionState, fd: FormData): Promise<ActionS
   if (v.published && !v.coverPath) return { error: "Add a cover image before publishing, or untick Published to save it as a draft." };
   if (v.published && !v.summary) return { error: "Add a short summary before publishing, or untick Published to save it as a draft." };
   const values = { slug: v.slug, title: v.title, client: v.client || null, summary: v.summary || null, body: v.body || null, coverPath: v.coverPath || null, coverAlt: v.coverAlt || null, role: v.role || null, tags: t.tags.join(", ") || null, videoUrl: v.videoUrl || null, published: !!v.published, sortOrder: v.sortOrder };
+  let id = v.id, before: Snap = null;
   try {
     if (v.id) {
       const [old] = await db().select({ slug: schema.projects.slug }).from(schema.projects).where(eq(schema.projects.id, v.id)).limit(1);
       if (!old) return { error: "That project no longer exists — reload the page." };
-      await db().update(schema.projects).set(values).where(eq(schema.projects.id, v.id)); await logActivity(s.uid, "project.update", "project", v.id);
+      before = await snapshot("project", v.id);
+      await db().update(schema.projects).set(values).where(eq(schema.projects.id, v.id));
       if (old.slug !== v.slug) { // keep any media-slot setup attached to the renamed page
         await db().update(schema.contentBlocks).set({ key: `slot.project.${v.slug}` }).where(eq(schema.contentBlocks.key, `slot.project.${old.slug}`)).catch(() => {});
         revalidatePath(`/work/${old.slug}`);
       }
-    } else { const [r] = await db().insert(schema.projects).values(values).$returningId(); await logActivity(s.uid, "project.create", "project", r.id); }
+    } else { const [r] = await db().insert(schema.projects).values(values).$returningId(); id = r.id; }
   } catch (e) { return { error: isDuplicateKeyError(e) ? `The slug “${v.slug}” is already used by another project. Choose a different one.` : "Could not save — nothing was changed. Please try again." }; }
+  await recordChange(s.uid, "project", id!, before, await snapshot("project", id!), `Project “${v.title}”`);
   revalidatePath("/admin/projects"); revalidatePath("/admin/media"); revalidatePath("/work"); revalidatePath("/"); revalidatePath(`/work/${v.slug}`);
   return { ok: true, message: v.id ? `“${v.title}” updated.` : `“${v.title}” added${v.published ? " and live on the site" : " as a draft"}.` };
 }
@@ -48,9 +53,11 @@ export async function deleteProject(_: ActionState, fd: FormData): Promise<Actio
   if (!id.success) return { error: "Invalid project." };
   const [p] = await db().select({ slug: schema.projects.slug, title: schema.projects.title }).from(schema.projects).where(eq(schema.projects.id, id.data)).limit(1);
   if (!p) return { error: "That project was already deleted." };
+  const before = await snapshot("project", id.data), slotKey = `slot.project.${p.slug}`, slotBefore = await snapshot("content_block", slotKey);
   await db().delete(schema.projects).where(eq(schema.projects.id, id.data));
-  await db().delete(schema.contentBlocks).where(eq(schema.contentBlocks.key, `slot.project.${p.slug}`)).catch(() => {});
-  await logActivity(s.uid, "project.delete", "project", id.data, { slug: p.slug });
+  await db().delete(schema.contentBlocks).where(eq(schema.contentBlocks.key, slotKey)).catch(() => {});
+  await recordChange(s.uid, "project", id.data, before, null, `Project “${p.title}”`);
+  await recordChange(s.uid, "content_block", slotKey, slotBefore, null, `Pictures/videos of project “${p.title}”`);
   revalidatePath("/admin/projects"); revalidatePath("/admin/media"); revalidatePath("/work"); revalidatePath("/"); revalidatePath(`/work/${p.slug}`);
   return { ok: true, message: `“${p.title}” deleted.` };
 }
@@ -60,8 +67,9 @@ export async function togglePublished(_: ActionState, fd: FormData): Promise<Act
   const [p] = await db().select().from(schema.projects).where(eq(schema.projects.id, id.data)).limit(1);
   if (!p) return { error: "That project no longer exists — reload the page." };
   if (published && (!p.coverPath || !p.summary)) return { error: "Can't publish yet: add a cover image and a summary first (use Edit)." };
+  const before = await snapshot("project", id.data);
   await db().update(schema.projects).set({ published }).where(eq(schema.projects.id, id.data));
-  await logActivity(s.uid, "project.publish", "project", id.data, { published });
+  await recordChange(s.uid, "project", id.data, before, await snapshot("project", id.data), `Project “${p.title}” ${published ? "published" : "hidden"}`);
   revalidatePath("/admin/projects"); revalidatePath("/work"); revalidatePath("/"); revalidatePath(`/work/${p.slug}`);
   return { ok: true, message: published ? "Published." : "Hidden from the site." };
 }

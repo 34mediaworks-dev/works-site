@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireAdmin, destroySession, type Role } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { Info } from "@/components/Info";
-const NAV: [string, string][] = [["dashboard", "Dashboard"], ["enquiries", "Enquiries"], ["projects", "Work"], ["services", "Services"], ["content", "Pages"], ["media", "Media"], ["settings", "Settings"]];
+const NAV: [string, string][] = [["dashboard", "Dashboard"], ["enquiries", "Enquiries"], ["projects", "Work"], ["services", "Services"], ["content", "Pages"], ["media", "Media"], ["settings", "Settings"], ["activity-logs", "Activity logs"]];
 /** Every admin page wraps its content in this. It enforces auth server-side before rendering anything. `help` adds an (i) next to the title. */
 export async function AdminShell({ title, children, roles, help }: { title: string; children: React.ReactNode; roles?: Role[]; help?: string }) {
   const s = await requireAdmin(roles);

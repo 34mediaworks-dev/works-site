@@ -1,12 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ProjectCard } from "@/components/ProjectCard";
-import { getContent, getNumbers, getProjects, getSite, getSlot } from "@/lib/content";
+import type { Metadata } from "next";
+import { SEO_DEFAULTS, getContent, getNumbers, getProjects, getSite, getSlot, withSeo } from "@/lib/content";
 import { emText } from "@/lib/rich";
 import { MediaSlot } from "@/components/MediaSlot";
 import { image } from "@/content/site";
 
 export const revalidate = 60;
+export async function generateMetadata(): Promise<Metadata> { const d = SEO_DEFAULTS["/"]; return withSeo("/", { title: { absolute: d.title }, description: d.description }); }
 
 export default async function Home() {
   const [tagline, heading, lead, numbers, projects, site, sl, sc, sr] = await Promise.all([getContent("home.tagline"), getContent("home.heading"), getContent("home.lead"), getNumbers(), getProjects(), getSite(), getSlot("home.hero.left"), getSlot("home.hero.center"), getSlot("home.hero.right")]);

@@ -2,7 +2,8 @@
 import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
-import { requireAdmin, logActivity } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
+import { recordChange, snapshot } from "@/lib/history";
 import { SETTING_FIELDS } from "@/lib/content";
 import { isEmail, isPhone, isHttpsUrl, isInstagramUrl } from "@/lib/validate";
 export type ActionState = { ok?: boolean; error?: string; message?: string };
@@ -24,9 +25,9 @@ export async function saveSettings(_: ActionState, fd: FormData): Promise<Action
     const bad = RULES[f.key]?.(v); if (bad) errors.push(bad); else toSave.push({ key: f.key, value: v });
   }
   if (errors.length) return { error: errors.join(" ") + " Nothing was saved." };
-  for (const r of toSave) await db().insert(schema.settings).values(r).onDuplicateKeyUpdate({ set: { value: r.value } });
-  for (const k of toClear) await db().delete(schema.settings).where(eq(schema.settings.key, k));
-  await logActivity(s.uid, "settings.update", "settings", undefined, { saved: toSave.map((r) => r.key), cleared: toClear });
+  const label = (k: string) => `Setting: ${SETTING_FIELDS.find((f) => f.key === k)?.label ?? k}`;
+  for (const r of toSave) { const before = await snapshot("setting", r.key); await db().insert(schema.settings).values(r).onDuplicateKeyUpdate({ set: { value: r.value } }); await recordChange(s.uid, "setting", r.key, before, await snapshot("setting", r.key), label(r.key)); }
+  for (const k of toClear) { const before = await snapshot("setting", k); await db().delete(schema.settings).where(eq(schema.settings.key, k)); await recordChange(s.uid, "setting", k, before, null, label(k)); }
   revalidatePath("/", "layout"); revalidatePath("/admin/settings");
   return { ok: true, message: `Settings saved${toClear.length ? ` (${toClear.length} blank field${toClear.length === 1 ? "" : "s"} reset to the built-in default)` : ""}.` };
 }

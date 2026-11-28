@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { image } from "@/content/site";
-import { getContent, getExpertise, getSlot, splitParas, withSeo } from "@/lib/content";
+import { getContent, getExpertise, getSlot, splitParas, SEO_DEFAULTS, withSeo } from "@/lib/content";
 import { MediaSlot } from "@/components/MediaSlot";
 
 export const revalidate = 60;
-export async function generateMetadata(): Promise<Metadata> { return withSeo("/about", { title: "About Yogeshwar R — Filmmaker & Visual Storyteller", description: "Yogeshwar R is a filmmaker, cinematographer and visual storyteller working across documentary filmmaking, commercial content and digital media." }); }
+export async function generateMetadata(): Promise<Metadata> { return withSeo("/about", SEO_DEFAULTS["/about"]); }
 export default async function About() {
   const [introRaw, portrait, eyebrow, greeting, buildingRaw, expertise] = await Promise.all([getContent("about.intro"), getSlot("about.portrait"), getContent("about.eyebrow"), getContent("about.greeting"), getContent("about.building"), getExpertise()]);
   const intro = splitParas(introRaw), building = splitParas(buildingRaw);

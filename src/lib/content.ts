@@ -87,12 +87,23 @@ export async function getSite() {
   return { name: SITE.name, person: SITE.person, email: s.email || SITE.email, phone: s.phone || SITE.phone, handle: s.handle || SITE.handle, instagram: s.instagram || SITE.instagram, bookingUrl: s.booking_url || SITE.bookingUrl };
 }
 
+/** What each page shows in Google and link previews until you override it in Settings. */
+export const SEO_DEFAULTS: Record<string, { title: string; description: string }> = {
+  "/": { title: ".WORKS — Film, Photography, Digital | Yogeshwar R", description: SITE.tagline },
+  "/about": { title: "About Yogeshwar R — Filmmaker & Visual Storyteller", description: "Yogeshwar R is a filmmaker, cinematographer and visual storyteller working across documentary filmmaking, commercial content and digital media." },
+  "/work": { title: "Work — Films, Documentaries & Brand Content", description: "Selected films, documentaries and brand content by Yogeshwar R." },
+  "/services": { title: "Services — Film, Photography & Digital", description: "Documentary filmmaking, brand content, photography, editing and digital creative services from .WORKS." },
+  "/contact": { title: "Contact — Let’s Work Together", description: "Have a story to tell, a brand to build or an idea to bring to life? Contact Yogeshwar R at .WORKS." },
+  "/privacy-policy": { title: "Privacy Policy", description: "How .WORKS collects and uses enquiry information." },
+  "/terms": { title: "Terms of Use", description: "Terms of use for the .WORKS website." },
+};
+
 /** Applies a title/description/image override saved in Admin → SEO for this path, over sensible page defaults. */
 export async function withSeo(path: string, base: Metadata): Promise<Metadata> {
   const row = await safe(async () => (await db().select().from(schema.seoMeta).where(eq(schema.seoMeta.path, path)).limit(1))[0], undefined);
   const out: Metadata = { ...base, alternates: { canonical: path } };
   if (!row) return out;
-  if (row.title) out.title = row.title;
+  if (row.title) out.title = path === "/" ? { absolute: row.title } : row.title;
   if (row.description) out.description = row.description;
   out.openGraph = { ...(base.openGraph ?? {}), title: row.title || (typeof base.title === "string" ? base.title : undefined), description: row.description || base.description || undefined, ...(row.ogImage ? { images: [row.ogImage] } : {}) };
   return out;

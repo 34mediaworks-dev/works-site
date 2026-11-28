@@ -4,6 +4,8 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "@/db";
 import { requireAdmin, logActivity } from "@/lib/auth";
+import { recordChange, snapshot } from "@/lib/history";
+import type { Snap } from "@/lib/history-pure";
 import { services as starter } from "@/content/site";
 import { isSlug, isDuplicateKeyError, issueText } from "@/lib/validate";
 const form = z.object({
@@ -19,14 +21,17 @@ export async function saveService(_: ActionState, fd: FormData): Promise<ActionS
   const s = await requireAdmin(); const parsed = form.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { error: issueText(parsed.error.issues) };
   const v = parsed.data; const values = { slug: v.slug, title: v.title, description: v.description, published: !!v.published, sortOrder: v.sortOrder };
+  let id = v.id, before: Snap = null;
   try {
     if (v.id) {
       const [old] = await db().select({ id: schema.services.id }).from(schema.services).where(eq(schema.services.id, v.id)).limit(1);
       if (!old) return { error: "That service no longer exists — reload the page." };
-      await db().update(schema.services).set(values).where(eq(schema.services.id, v.id)); await logActivity(s.uid, "service.update", "service", v.id);
-    } else { const [r] = await db().insert(schema.services).values(values).$returningId(); await logActivity(s.uid, "service.create", "service", r.id); }
+      before = await snapshot("service", v.id);
+      await db().update(schema.services).set(values).where(eq(schema.services.id, v.id));
+    } else { const [r] = await db().insert(schema.services).values(values).$returningId(); id = r.id; }
   } catch (e) { return { error: isDuplicateKeyError(e) ? `The slug “${v.slug}” is already used by another service.` : "Could not save — nothing was changed. Please try again." }; }
-  revalidatePath("/admin/services"); revalidatePath("/services");
+  await recordChange(s.uid, "service", id!, before, await snapshot("service", id!), `Service “${v.title}”`);
+  revalidatePath("/admin/services"); revalidatePath("/services"); revalidatePath("/contact");
   return { ok: true, message: v.id ? `“${v.title}” updated.` : `“${v.title}” added${v.published ? " and live on the site" : " as hidden"}.` };
 }
 export async function deleteService(_: ActionState, fd: FormData): Promise<ActionState> {
@@ -34,7 +39,8 @@ export async function deleteService(_: ActionState, fd: FormData): Promise<Actio
   if (!id.success) return { error: "Invalid service." };
   const [row] = await db().select({ title: schema.services.title }).from(schema.services).where(eq(schema.services.id, id.data)).limit(1);
   if (!row) return { error: "That service was already deleted." };
-  await db().delete(schema.services).where(eq(schema.services.id, id.data)); await logActivity(s.uid, "service.delete", "service", id.data);
+  const before = await snapshot("service", id.data);
+  await db().delete(schema.services).where(eq(schema.services.id, id.data)); await recordChange(s.uid, "service", id.data, before, null, `Service “${row.title}”`);
   revalidatePath("/admin/services"); revalidatePath("/services");
   return { ok: true, message: `“${row.title}” deleted.` };
 }

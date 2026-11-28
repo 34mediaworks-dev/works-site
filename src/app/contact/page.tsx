@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { EnquiryForm } from "@/components/EnquiryForm";
 import { BookCallButton } from "@/components/BookCallButton";
-import { getContent, getServices, getSite, withSeo } from "@/lib/content";
+import { getContent, getServices, getSite, SEO_DEFAULTS, withSeo } from "@/lib/content";
 
 export const revalidate = 60;
-export async function generateMetadata(): Promise<Metadata> { return withSeo("/contact", { title: "Contact — Let’s Work Together", description: "Have a story to tell, a brand to build or an idea to bring to life? Contact Yogeshwar R at .WORKS." }); }
+export async function generateMetadata(): Promise<Metadata> { return withSeo("/contact", SEO_DEFAULTS["/contact"]); }
 export default async function Contact() {
   const [site, lead, services] = await Promise.all([getSite(), getContent("contact.lead"), getServices()]);
   return (<><h1>Let’s Work <em>Together</em></h1>

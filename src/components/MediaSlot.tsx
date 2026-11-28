@@ -1,30 +1,43 @@
 "use client";
-import { useEffect, useState } from "react";
-import { youTubeId, type SlotData } from "@/lib/slots";
+import { useEffect, useRef, useState } from "react";
+import { itemSeconds, youTubeId, type SlotData } from "@/lib/slots";
 
 /**
- * Shows an admin-managed picture or YouTube video, or auto-rotates through several.
+ * Shows an admin-managed picture or YouTube video, or rotates through several — each item stays for its own
+ * number of seconds (set in Admin → Media). Videos start automatically (muted, because browsers block sound
+ * until the visitor taps) and play for their set time before the next item appears.
  * `ratio` (e.g. "16/9") sizes the box itself; omit it when a parent already gives the box its size (hero figures).
- * Rotation pauses on videos (the visitor controls those) and is off for visitors who prefer reduced motion.
+ * Nothing moves for visitors who prefer reduced motion.
  */
 export function MediaSlot({ data, ratio, priority }: { data: SlotData; ratio?: string; priority?: boolean }) {
   const { items, mode, interval } = data;
   const [i, setI] = useState(0);
   const [reduced, setReduced] = useState(false);
+  const [seen, setSeen] = useState(!!priority);
+  const box = useRef<HTMLDivElement>(null);
   useEffect(() => { setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches); }, []);
+  useEffect(() => { // only load/start a video once the visitor can actually see it
+    if (seen || !box.current) return;
+    const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); o.disconnect(); } }, { rootMargin: "200px" });
+    o.observe(box.current); return () => o.disconnect();
+  }, [seen]);
   const rotating = mode === "rotate" && items.length > 1;
   const cur = items[Math.min(i, items.length - 1)];
   useEffect(() => {
-    if (!rotating || reduced || cur.type === "youtube") return;
-    const t = setTimeout(() => setI((n) => (n + 1) % items.length), interval * 1000);
+    if (!rotating || reduced || !seen) return;
+    const t = setTimeout(() => setI((n) => (n + 1) % items.length), itemSeconds(cur, interval) * 1000);
     return () => clearTimeout(t);
-  }, [i, rotating, reduced, cur, items.length, interval]);
+  }, [i, rotating, reduced, seen, cur, items.length, interval]);
 
   const id = cur.type === "youtube" ? youTubeId(cur.src) : null;
+  const play = seen && !reduced ? 1 : 0;
   return (
-    <div className="slot" style={ratio ? { aspectRatio: ratio } : undefined} role={rotating ? "group" : undefined} aria-roledescription={rotating ? "carousel" : undefined}>
+    <div ref={box} className="slot" style={ratio ? { aspectRatio: ratio } : undefined} role={rotating ? "group" : undefined} aria-roledescription={rotating ? "carousel" : undefined}>
       {id
-        ? <iframe key={id} src={`https://www.youtube-nocookie.com/embed/${id}?rel=0`} title={cur.alt} loading={priority ? "eager" : "lazy"} allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+        ? (seen
+          ? <iframe key={`${id}-${i}`} src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=${play}&mute=1&playsinline=1&loop=1&playlist=${id}&rel=0`} title={cur.alt} allow="autoplay; accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+          // eslint-disable-next-line @next/next/no-img-element
+          : <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt={cur.alt} loading="lazy" decoding="async" />)
         // eslint-disable-next-line @next/next/no-img-element
         : <img key={cur.src} src={cur.src} alt={cur.alt} loading={priority ? "eager" : "lazy"} decoding="async" className={rotating ? "slot-fade" : undefined} />}
       {rotating && <div className="slot-dots">{items.map((x, n) =>

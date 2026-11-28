@@ -15,7 +15,7 @@ export function useActionForm<S extends FormResult>(action: (prev: S, fd: FormDa
     state, pending, ref,
     ok: !stale && state.ok ? (state.message ?? "Saved.") : null,
     error: !stale ? state.error ?? null : null,
-    onSubmit: (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); setStale(false); const fd = new FormData(e.currentTarget); startTransition(() => run(fd)); },
+    onSubmit: (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); setStale(false); const fd = new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter); startTransition(() => run(fd)); },
     onChange: () => { if (!stale) setStale(true); },
   };
 }
