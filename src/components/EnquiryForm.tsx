@@ -1,10 +1,17 @@
 "use client";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
+import { track } from "@vercel/analytics";
 import { submitEnquiry, type FormState } from "@/app/contact/actions";
 import { services } from "@/content/site";
+import { gaEvent } from "@/components/GoogleAnalytics";
 export function EnquiryForm() {
   const [state, action, pending] = useActionState<FormState, FormData>(submitEnquiry, {});
   const [ts] = useState(() => Date.now());
+  // Fires once, right when a submission succeeds — the key funnel event (visit -> enquiry sent)
+  // for both Vercel Analytics (track) and GA4 (gaEvent), each a no-op if that service isn't set up.
+  useEffect(() => {
+    if (state.ok) { track("contact_form_submit"); gaEvent("generate_lead"); }
+  }, [state.ok]);
   if (state.ok) return <p className="ok" role="status">Thank you — your enquiry has been received. Reference: <strong>{state.reference}</strong>. A confirmation email is on its way.</p>;
   return (
     <form className="f" action={action} noValidate>

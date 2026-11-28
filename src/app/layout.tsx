@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import { SITE } from "@/content/site";
+import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 
 const base = process.env.SITE_URL ?? "http://localhost:3000";
 
@@ -29,6 +32,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <span><Link href="/privacy-policy">Privacy</Link> · <Link href="/terms">Terms</Link></span>
           </footer>
         </div>
+        <Analytics />
+        <SpeedInsights />
+        <GoogleAnalytics />
       </body>
     </html>
   );
