@@ -18,15 +18,15 @@ export default async function Media() {
   ];
   const data = await Promise.all(places.map((p) => getSlot(p.name)));
   const library = [...rows.map((m) => ({ path: m.path, alt: m.alt })), ...builtIn];
-  return <AdminShell title="Media" help="Two things: (1) see and change every picture and YouTube video shown on the website — each with its own on-screen time — and (2) keep a library of the images you upload.">
+  return <AdminShell title="Pictures & videos" help="Two things: (1) see and change every picture and YouTube video shown on the website — each with its own on-screen time — and (2) keep a library of the images you upload.">
     <h2 style={{ fontSize: "1.5rem" }}>Where pictures and videos appear <Info text="Every place on the website that shows a picture or video. Open one to see what is there now, replace it, reorder, add more, or set how many seconds each stays on screen when the place rotates. “Back to original” restores the built-in picture." /></h2>
     <p className="lead">Open a place to see and edit what visitors see there.</p>
-    {places.map((p, i) => { const d = data[i], items = d?.items ?? p.def; return <details key={p.name} style={{ borderTop: "1px solid #222", padding: ".75rem 0" }}>
+    {places.map((p, i) => { const d = data[i], items = d?.items ?? p.def; return <details key={p.name} id={`place-${p.name}`} style={{ borderTop: "1px solid #222", padding: ".75rem 0" }}>
       <summary>{p.label} <span style={{ color: "var(--mut)" }}>— {items.length} item{items.length === 1 ? "" : "s"}{items.length > 1 ? (d?.mode === "rotate" ? `, rotating (${items.map((x) => itemSeconds(x, d.interval) + "s").join(" · ")})` : ", first one shown") : ""}{d ? "" : " · original"}</span></summary>
       <SlotEditor key={`${p.name}:${JSON.stringify(d)}`} name={p.name} items={items} mode={d?.mode ?? "static"} custom={!!d} library={library} /></details>; })}
-    <h2 style={{ fontSize: "1.5rem", marginTop: "3rem" }}>Image library <Info text="Your uploaded pictures plus the pictures built into the site. Uploading only stores a picture — it shows on the website once you use it above or as a project cover. A picture that is in use can’t be deleted." /></h2>
+    <h2 id="library" style={{ fontSize: "1.5rem", marginTop: "3rem" }}>Image library <Info text="Your uploaded pictures plus the pictures built into the site. Uploading only stores a picture — it shows on the website once you use it above or as a project cover. A picture that is in use can’t be deleted." /></h2>
     <p className="lead">Uploaded files are saved to {process.env.BLOB_READ_WRITE_TOKEN ? "Vercel Blob storage, which persists across redeploys." : "this server’s own disk, which may not survive a redeploy — keep a copy of anything important."}</p>
-    <MediaUploadForm />
+    <div id="upload"><MediaUploadForm /></div>
     <h3 style={{ marginTop: "2rem" }}>Your uploads ({rows.length})</h3>
     {rows.length === 0 && <p style={{ color: "var(--mut)" }}>Nothing uploaded yet.</p>}
     <div className="grid">{rows.map((m) => <div key={m.id}>

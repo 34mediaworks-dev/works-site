@@ -32,7 +32,7 @@ export async function currentSession(opts: { requireMfa?: boolean } = { requireM
 export async function requireAdmin(roles: Role[] = ["owner", "editor"]) {
   const s = await currentSession();
   if (!s) redirect("/admin/login");
-  if (!roles.includes(s.role as Role)) redirect("/admin/dashboard");
+  if (!roles.includes(s.role as Role)) redirect("/admin/enquiries");
   return s;
 }
 export async function destroySession() {

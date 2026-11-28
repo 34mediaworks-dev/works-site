@@ -2,9 +2,10 @@
 import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
-import { requireAdmin } from "@/lib/auth";
+import { requireAdmin, logActivity } from "@/lib/auth";
+import { sendEmail } from "@/lib/email";
 import { recordChange, snapshot } from "@/lib/history";
-import { SETTING_FIELDS } from "@/lib/content";
+import { SETTING_FIELDS, getSetting } from "@/lib/content";
 import { isEmail, isPhone, isHttpsUrl, isInstagramUrl } from "@/lib/validate";
 export type ActionState = { ok?: boolean; error?: string; message?: string };
 const RULES: Record<string, (v: string) => string | null> = {
@@ -30,4 +31,14 @@ export async function saveSettings(_: ActionState, fd: FormData): Promise<Action
   for (const k of toClear) { const before = await snapshot("setting", k); await db().delete(schema.settings).where(eq(schema.settings.key, k)); await recordChange(s.uid, "setting", k, before, null, label(k)); }
   revalidatePath("/", "layout"); revalidatePath("/admin/settings");
   return { ok: true, message: `Settings saved${toClear.length ? ` (${toClear.length} blank field${toClear.length === 1 ? "" : "s"} reset to the built-in default)` : ""}.` };
+}
+
+/** Sends a short test email to the owner-alert address so you can prove the email connection works end to end. */
+export async function sendTestEmail(_: ActionState, _fd: FormData): Promise<ActionState> {
+  const s = await requireAdmin(["owner"]);
+  const to = (await getSetting("owner_notify_email")) || process.env.OWNER_NOTIFY_EMAIL || "";
+  if (!to) return { error: "No alert email is set. Add one under “Where new-enquiry alerts go” above, then try again." };
+  const r = await sendEmail(to, "Test email from your .WORKS admin", "<p>If you can read this, the email connection works: enquiry confirmations and alerts will be delivered.</p>");
+  await logActivity(s.uid, "email.test", "email", undefined, { to, ok: r.ok });
+  return r.ok ? { ok: true, message: `Sent to ${to} — check that inbox (and spam).` } : { error: `Couldn't send: ${r.error}` };
 }

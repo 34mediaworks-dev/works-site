@@ -20,7 +20,7 @@ export default async function History({ searchParams }: { searchParams: Promise<
   return <AdminShell title="Activity logs" roles={["owner"]} help="Every change made in the admin, newest first. Open “Compare” to see exactly what changed (before → after). “Revert” puts the earlier version back after you confirm. Reverting is itself logged, so you can undo a revert too.">
     <p><a href="/admin/settings">← Back to Settings</a></p>
     <p><Link href="/admin/activity-logs" style={{ fontWeight: all ? 300 : 600, marginRight: "1rem" }}>Content changes</Link><Link href="/admin/activity-logs?show=all" style={{ fontWeight: all ? 600 : 300 }}>Everything (incl. sign-ins)</Link></p>
-    <div className="wrap-x"><table><thead><tr><th>When (IST)</th><th>Who</th><th>What happened</th><th>Details</th></tr></thead><tbody>
+    <div className="wrap-x"><table><thead><tr><th>When (IST)<Info text="Indian Standard Time." /></th><th>Who<Info text="The admin user who made the change." /></th><th>What happened<Info text="What was changed and the kind of item." /></th><th>Details<Info text="Compare shows before → after. Revert puts the earlier version back after you confirm." /></th></tr></thead><tbody>
       {page.map(({ l, who }) => {
         const m = l.meta as Meta; const ent = ENTITIES.includes(l.entity as Entity) ? (l.entity as Entity) : null;
         const kind = l.action.split(".")[1] ?? "";

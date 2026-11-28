@@ -25,5 +25,5 @@ export async function mfaStep(_: LoginState, fd: FormData): Promise<LoginState> 
   if (!ok) return { error: "Invalid code.", step: "mfa" };
   const { sessions } = schema; await db().update(sessions).set({ mfaVerified: true }).where(eq(sessions.id, s.sid));
   await logActivity(s.uid, "login.success", "admin_user", s.uid);
-  redirect("/admin/dashboard");
+  redirect("/admin/enquiries");
 }

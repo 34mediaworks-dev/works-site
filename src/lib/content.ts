@@ -87,6 +87,7 @@ export async function getSite() {
   return { name: SITE.name, person: SITE.person, email: s.email || SITE.email, phone: s.phone || SITE.phone, handle: s.handle || SITE.handle, instagram: s.instagram || SITE.instagram, bookingUrl: s.booking_url || SITE.bookingUrl };
 }
 
+export const PAGE_NAMES: Record<string, string> = { "/": "Home page", "/about": "About page", "/work": "Work page", "/services": "Services page", "/contact": "Contact page", "/privacy-policy": "Privacy Policy page", "/terms": "Terms of Use page" };
 /** What each page shows in Google and link previews until you override it in Settings. */
 export const SEO_DEFAULTS: Record<string, { title: string; description: string }> = {
   "/": { title: ".WORKS — Film, Photography, Digital | Yogeshwar R", description: SITE.tagline },
