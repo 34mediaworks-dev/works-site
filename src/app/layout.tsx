@@ -4,7 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import { SITE } from "@/content/site";
-import { GoogleAnalytics } from "@/components/GoogleAnalytics";
+import { GoogleTagManagerScript, GoogleTagManagerNoscript } from "@/components/GoogleTagManager";
 
 const base = process.env.SITE_URL ?? "http://localhost:3000";
 
@@ -20,6 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-IN">
       <body>
+        <GoogleTagManagerNoscript />
         <a className="skip" href="#main">Skip to content</a>
         <div className="frame">
           <header className="site">
@@ -34,7 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </div>
         <Analytics />
         <SpeedInsights />
-        <GoogleAnalytics />
+        <GoogleTagManagerScript />
       </body>
     </html>
   );

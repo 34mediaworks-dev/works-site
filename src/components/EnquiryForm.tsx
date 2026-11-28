@@ -3,14 +3,15 @@ import { useActionState, useEffect, useState } from "react";
 import { track } from "@vercel/analytics";
 import { submitEnquiry, type FormState } from "@/app/contact/actions";
 import { services } from "@/content/site";
-import { gaEvent } from "@/components/GoogleAnalytics";
+import { pushDataLayerEvent } from "@/components/GoogleTagManager";
 export function EnquiryForm() {
   const [state, action, pending] = useActionState<FormState, FormData>(submitEnquiry, {});
   const [ts] = useState(() => Date.now());
-  // Fires once, right when a submission succeeds — the key funnel event (visit -> enquiry sent)
-  // for both Vercel Analytics (track) and GA4 (gaEvent), each a no-op if that service isn't set up.
+  // Fires once, right when a submission succeeds — the key funnel event (visit -> enquiry sent).
+  // Vercel Analytics gets it directly; GTM gets it via the dataLayer, so you can wire up a
+  // Trigger on the "generate_lead" event name to any Tag (e.g. a GA4 event) in your container.
   useEffect(() => {
-    if (state.ok) { track("contact_form_submit"); gaEvent("generate_lead"); }
+    if (state.ok) { track("contact_form_submit"); pushDataLayerEvent("generate_lead"); }
   }, [state.ok]);
   if (state.ok) return <p className="ok" role="status">Thank you — your enquiry has been received. Reference: <strong>{state.reference}</strong>. A confirmation email is on its way.</p>;
   return (
