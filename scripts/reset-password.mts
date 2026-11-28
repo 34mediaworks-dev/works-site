@@ -2,7 +2,8 @@ import mysql from "mysql2/promise";
 import readline from "node:readline/promises";
 import { hashPassword } from "../src/lib/crypto";
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-const c = await mysql.createConnection({ uri: process.env.DATABASE_URL! });
+const ssl = process.env.DATABASE_SSL === "true" ? { minVersion: "TLSv1.2" as const, rejectUnauthorized: true } : undefined;
+const c = await mysql.createConnection({ uri: process.env.DATABASE_URL!, ...(ssl ? { ssl } : {}) });
 const email = (await rl.question("Account email: ")).trim().toLowerCase();
 const pw = await rl.question("New password (min 12 chars): ");
 if (pw.length < 12) { console.error("Too short. Nothing changed."); process.exit(1); }

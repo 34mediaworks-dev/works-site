@@ -3,7 +3,8 @@ import mysql from "mysql2/promise";
 import readline from "node:readline/promises";
 import { hashPassword, newTotpSecret, verifyTotp, encrypt } from "../src/lib/crypto";
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-const c = await mysql.createConnection({ uri: process.env.DATABASE_URL! });
+const ssl = process.env.DATABASE_SSL === "true" ? { minVersion: "TLSv1.2" as const, rejectUnauthorized: true } : undefined;
+const c = await mysql.createConnection({ uri: process.env.DATABASE_URL!, ...(ssl ? { ssl } : {}) });
 const [[own]] = (await c.query("SELECT COUNT(*) n FROM admin_users u JOIN roles r ON r.id=u.role_id WHERE r.name='owner'")) as any;
 if (own.n > 0) { console.error("An owner already exists. Aborting."); process.exit(1); }
 const email = (await rl.question("Owner email: ")).trim().toLowerCase();
