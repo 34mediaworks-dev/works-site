@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireAdmin, destroySession, type Role } from "@/lib/auth";
 import { redirect } from "next/navigation";
-const links = ["dashboard", "enquiries", "projects", "services", "content", "media", "users", "notifications", "activity-logs", "settings", "seo"];
+const links = ["dashboard", "enquiries", "projects", "services", "content", "media", "slots", "users", "notifications", "activity-logs", "settings", "seo"];
 /** Every admin page wraps its content in this. It enforces auth server-side before rendering anything. */
 export async function AdminShell({ title, children, roles }: { title: string; children: React.ReactNode; roles?: Role[] }) {
   const s = await requireAdmin(roles);

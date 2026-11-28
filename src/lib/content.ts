@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { db, schema } from "@/db";
 import { projects as staticProjects, services as staticServices, SITE } from "@/content/site";
 import { SETTING_FIELDS } from "./settings-fields";
+import { parseSlot, type SlotData } from "./slots";
 export { SETTING_FIELDS };
 
 async function safe<T>(fn: () => Promise<T>, fallback: T): Promise<T> { try { return await fn(); } catch { return fallback; } }
@@ -82,3 +83,9 @@ export async function withSeo(path: string, base: Metadata): Promise<Metadata> {
 }
 export async function getAllSeo() { return safe(async () => db().select().from(schema.seoMeta), []); }
 export const SEO_PATHS = ["/", "/about", "/work", "/services", "/contact"];
+
+/** Admin-managed media for one place on the site (see Admin → Media slots); null means "use the built-in default". */
+export async function getSlot(name: string): Promise<SlotData | null> {
+  const row = await safe(async () => (await db().select().from(schema.contentBlocks).where(eq(schema.contentBlocks.key, `slot.${name}`)).limit(1))[0], undefined);
+  return parseSlot(row?.value);
+}
