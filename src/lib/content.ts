@@ -6,6 +6,7 @@ import { projects as staticProjects, services as staticServices, SITE } from "@/
 import { SETTING_FIELDS } from "./settings-fields";
 import { parseSlot, type SlotData } from "./slots";
 import { parseNumbers, parseLines } from "./validate";
+import { PRIVACY, TERMS } from "./legal-text";
 export { SETTING_FIELDS };
 
 async function safe<T>(fn: () => Promise<T>, fallback: T): Promise<T> { try { return await fn(); } catch { return fallback; } }
@@ -44,8 +45,6 @@ export async function getServices(): Promise<Service[]> {
   return rows.filter((s) => s.published);
 }
 
-const PRIVACY = "Draft for review: this is starter text, not legal advice. Have it checked before relying on it.\n\n## What we collect\n\nWhen you submit the contact form we store your name, email, optional phone number, service interest, message, and the IP address used to send it (for spam prevention).\n\n## How we use it\n\nTo reply to your enquiry, send you a confirmation email, and keep a record of correspondence. We do not sell your data.\n\n## Service providers\n\nEmails are sent through a transactional email provider. Data is stored in a managed MySQL database.\n\n## Retention and your rights\n\nContact us at the email on the contact page to access or delete your enquiry.";
-const TERMS = "Draft for review: starter text, not legal advice.\n\n## Content\n\nAll photographs, films and written content on this site belong to Yogeshwar R / .WORKS or the respective clients and may not be reused without written permission.\n\n## Enquiries\n\nSubmitting an enquiry does not create a contract. Project terms are agreed in writing separately.\n\n## Liability\n\nThe site is provided as-is, without warranties.";
 /** Every piece of editable page text. `page` groups them in Admin → Pages; `help` is the (i) tooltip. */
 export const CONTENT = {
   "home.heading": { page: "Home page", label: "Big heading", long: false, default: "Independent *Creative* Portfolio", help: "The large title in the middle of the home page. Put *stars* around a word to show it in the curly italic style." },
@@ -60,8 +59,8 @@ export const CONTENT = {
   "work.lead": { page: "Work page", label: "Intro line", long: false, default: "Selected clients, collaborations and independent projects.", help: "The sentence under the “Selected work” heading on the Work page. The projects themselves are edited under Work." },
   "services.lead": { page: "Services page", label: "Intro line", long: false, default: "More than content, a creative partnership.", help: "The sentence under the heading on the Services page. The services themselves are edited under Services." },
   "contact.lead": { page: "Contact page", label: "Intro", long: true, default: "Have a story to tell, a brand to build or an idea to bring to life? Let’s make something meaningful.", help: "The welcome text above the enquiry form. Your phone, email and links are edited under Settings." },
-  "legal.privacy": { page: "Privacy Policy page", label: "Full text (blank line = new paragraph, “## ” at the start of a line = heading)", long: true, default: PRIVACY, help: "The whole Privacy Policy page. Have a lawyer review the wording before relying on it." },
-  "legal.terms": { page: "Terms of Use page", label: "Full text (blank line = new paragraph, “## ” at the start of a line = heading)", long: true, default: TERMS, help: "The whole Terms of Use page. Have a lawyer review the wording before relying on it." },
+  "legal.privacy": { page: "Privacy Policy page", label: "Full text (blank line = new paragraph; “## ” = heading; “- ” = bullet; **bold**; [label](/page) = link)", long: true, default: PRIVACY, help: "The whole Privacy Policy page. Have a lawyer review the wording before relying on it." },
+  "legal.terms": { page: "Terms of Use page", label: "Full text (blank line = new paragraph; “## ” = heading; “- ” = bullet; **bold**; [label](/page) = link)", long: true, default: TERMS, help: "The whole Terms of Use page. Have a lawyer review the wording before relying on it." },
 } as const;
 export type ContentKey = keyof typeof CONTENT;
 export async function getContent(key: ContentKey): Promise<string> {

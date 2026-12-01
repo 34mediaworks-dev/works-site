@@ -13,7 +13,8 @@ export async function saveContent(_: ActionState, fd: FormData): Promise<ActionS
   const def = CONTENT[key as ContentKey];
   const value = String(fd.get("value") ?? "").trim();
   if (value.length < 5) return { error: "This can't be empty or just a few letters — write at least 5 characters." };
-  if (value.length > (def.long ? 8000 : 300)) return { error: `Too long: this field allows up to ${def.long ? 8000 : 300} characters (you have ${value.length}).` };
+  const max = key.startsWith("legal.") ? 30000 : def.long ? 8000 : 300;
+  if (value.length > max) return { error: `Too long: this field allows up to ${max} characters (you have ${value.length}).` };
   if (key === "home.numbers") { const r = parseNumbers(value); if (r.error) return { error: r.error }; }
   if (key === "about.expertise") { const r = parseLines(value, 12, 80); if (r.error) return { error: r.error }; }
   if (key === "home.heading" && !/^[^*]*(\*[^*]+\*[^*]*)*$/.test(value)) return { error: "Stars must come in pairs around a word, like *Creative*." };
