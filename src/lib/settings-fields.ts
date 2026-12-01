@@ -17,6 +17,7 @@ export const SETTING_FIELDS = [
   { key: "phone", label: "Contact phone / WhatsApp number", help: "Shown on the Contact page. The green WhatsApp button on every page and the “Message on WhatsApp” link use this number too — include the country code, e.g. +91 98765 43210." },
   { key: "handle", label: "Instagram handle", help: "The @name shown in the footer and on the Contact page." },
   { key: "instagram", label: "Instagram link", help: "Where the handle links to when clicked. Must start with https://instagram.com/" },
+  { key: "whatsapp_message", label: "WhatsApp opening message", help: "The ready-typed message that appears when a visitor taps the green WhatsApp button or “WhatsApp” on the Contact page. They can edit it before sending. 10–300 characters. Blank uses a polite built-in message." },
   { key: "booking_url", label: "Booking link (Calendly / Google Calendar)", help: "Powers the “Book a call” buttons on the Contact and Services pages. Blank goes back to the built-in link (calendly.com/works34)." },
   { key: "owner_notify_email", label: "Where new-enquiry alerts go", help: "The inbox that receives an email each time someone submits the contact form. Blank uses the address set up when the site was installed." },
   ...SOCIALS.map((x) => ({ key: x.key, label: `${x.name} link`, help: `Adds a “${x.name}” button to the Contact page. Must be an https:// link to ${x.name} (e.g. ${x.example}). Leave blank to hide it.` })),

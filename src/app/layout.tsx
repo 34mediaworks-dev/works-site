@@ -39,7 +39,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Analytics />
         <SpeedInsights />
         <GoogleTagManagerScript />
-        <WhatsAppButton phone={site.phone} />
+        <WhatsAppButton phone={site.phone} message={site.whatsappMessage} />
       </body>
     </html>
   );

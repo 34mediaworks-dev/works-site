@@ -1,17 +1,17 @@
 "use client";
 import { track } from "@vercel/analytics";
 import { pushDataLayerEvent } from "@/components/GoogleTagManager";
+import { DEFAULT_WA_MESSAGE, waLink } from "@/lib/whatsapp";
 
 /**
  * Floating WhatsApp click-to-chat button, shown on every page. Free alternative to SMS —
  * opens WhatsApp (app or web) with the site's number and a pre-filled enquiry message.
  * Renders nothing if no phone number is configured.
  */
-export function WhatsAppButton({ phone }: { phone: string }) {
+export function WhatsAppButton({ phone, message }: { phone: string; message?: string }) {
   const digits = phone.replace(/[^\d]/g, "");
   if (!digits) return null;
-  const text = encodeURIComponent("Hi, I'd like to enquire about a shoot.");
-  const href = `https://wa.me/${digits}?text=${text}`;
+  const href = waLink(phone, message || DEFAULT_WA_MESSAGE);
   return (
     <a
       href={href}

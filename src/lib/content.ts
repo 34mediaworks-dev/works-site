@@ -5,6 +5,7 @@ import { db, schema } from "@/db";
 import { projects as staticProjects, services as staticServices, SITE } from "@/content/site";
 import { SETTING_FIELDS, SOCIALS } from "./settings-fields";
 import { isUrlOn } from "./validate";
+import { DEFAULT_WA_MESSAGE } from "./whatsapp";
 import { parseSlot, type SlotData } from "./slots";
 import { parseNumbers, parseLines } from "./validate";
 import { PRIVACY, TERMS } from "./legal-text";
@@ -84,7 +85,7 @@ export async function getSettings() {
 export async function getSetting(key: (typeof SETTING_FIELDS)[number]["key"]) { return (await getSettings())[key]; }
 export async function getSite() {
   const s = await getSettings();
-  return { name: SITE.name, person: SITE.person, email: s.email || SITE.email, phone: s.phone || SITE.phone, handle: s.handle || SITE.handle, instagram: s.instagram || SITE.instagram, bookingUrl: s.booking_url || SITE.bookingUrl,
+  return { name: SITE.name, person: SITE.person, email: s.email || SITE.email, phone: s.phone || SITE.phone, handle: s.handle || SITE.handle, instagram: s.instagram || SITE.instagram, bookingUrl: s.booking_url || SITE.bookingUrl, whatsappMessage: s.whatsapp_message || DEFAULT_WA_MESSAGE,
     socials: SOCIALS.flatMap((x) => { const u = s[x.key]; return u && isUrlOn(u, x.hosts) ? [{ name: x.name, url: u }] : []; }) };
 }
 

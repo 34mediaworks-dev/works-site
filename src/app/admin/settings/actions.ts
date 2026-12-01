@@ -14,6 +14,7 @@ const RULES: Record<string, (v: string) => string | null> = {
   phone: (v) => (isPhone(v) ? null : "Contact phone must be 7–15 digits; only digits, spaces, + ( ) and - are allowed."),
   handle: (v) => (/^@?[A-Za-z0-9._]{2,60}$/.test(v) ? null : "Instagram handle should look like @yourname (letters, numbers, . and _)."),
   instagram: (v) => (isInstagramUrl(v) ? null : "Instagram URL must be an https://instagram.com/… link."),
+  whatsapp_message: (v) => (v.length >= 10 ? null : "WhatsApp message should be at least 10 characters (or leave it blank for the built-in one)."),
   booking_url: (v) => (isHttpsUrl(v) ? null : "Booking link must be an https:// link (e.g. https://calendly.com/yourname)."),
   ...Object.fromEntries(SOCIALS.map((x) => [x.key, (v: string) => (isUrlOn(v, x.hosts) ? null : `${x.name} link must be an https:// link on ${x.hosts[0]} (e.g. ${x.example}).`)])),
   owner_notify_email: (v) => (isEmail(v) ? null : "Alert email isn't a valid email address."),

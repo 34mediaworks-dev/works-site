@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { EnquiryForm } from "@/components/EnquiryForm";
+import { waLink } from "@/lib/whatsapp";
 import { BookCallButton } from "@/components/BookCallButton";
 import { getContent, getServices, getSite, SEO_DEFAULTS, withSeo } from "@/lib/content";
 
@@ -7,7 +8,7 @@ export const revalidate = 60;
 export async function generateMetadata(): Promise<Metadata> { return withSeo("/contact", SEO_DEFAULTS["/contact"]); }
 export default async function Contact() {
   const [site, lead, services] = await Promise.all([getSite(), getContent("contact.lead"), getServices()]);
-  const tel = site.phone.replace(/\s/g, ""), wa = `https://wa.me/${site.phone.replace(/[^\d]/g, "")}`;
+  const tel = site.phone.replace(/\s/g, ""), wa = waLink(site.phone, site.whatsappMessage);
   return (<>
     <p className="eyebrow">Contact</p>
     <h1>Let’s Work <em>Together</em></h1>
