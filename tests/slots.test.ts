@@ -27,3 +27,10 @@ test("parseSlot keeps old data readable", () => {
   const d = parseSlot(JSON.stringify({ mode: "rotate", interval: 7, items: [{ type: "image", src: "/a.webp", alt: "a" }] }));
   assert.equal(d?.interval, 7); assert.equal(d?.items[0].seconds, undefined); assert.ok(youTubeId("https://youtu.be/dQw4w9WgXcQ"));
 });
+
+test("uploaded video files are recognised and validated", () => {
+  const r = validateItems([{ src: "https://abc123.public.blob.vercel-storage.com/film-x1.mp4", alt: "Behind the scenes", seconds: 45 }]);
+  assert.equal(r.error, undefined);
+  assert.equal(r.items[0].type, "video");
+  assert.ok(validateItems([{ src: "https://abc123.public.blob.vercel-storage.com/film.mp4", alt: "x", seconds: 10 }]).error);
+});

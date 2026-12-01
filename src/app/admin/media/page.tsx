@@ -25,18 +25,20 @@ export default async function Media() {
     {places.map((p, i) => { const d = data[i], items = d?.items ?? p.def; return <details key={p.name} id={`place-${p.name}`} style={{ borderTop: "1px solid #222", padding: ".75rem 0" }}>
       <summary>{p.label} <span style={{ color: "var(--mut)" }}>({items.length} item{items.length === 1 ? "" : "s"}{items.length > 1 ? (d?.mode === "rotate" ? `, rotating (${items.map((x) => itemSeconds(x, d.interval) + "s").join(" · ")})` : ", first one shown") : ""}{d ? "" : " · original"})</span></summary>
       <SlotEditor key={`${p.name}:${JSON.stringify(d)}`} name={p.name} items={items} mode={d?.mode ?? "static"} custom={!!d} library={library} /></details>; })}
-    <h2 id="library" style={{ fontSize: "1.5rem", marginTop: "3rem" }}>Image library <Info text="Your uploaded pictures plus the pictures built into the site. Uploading only stores a picture: it shows on the website once you use it above or as a project cover. A picture that is in use can’t be deleted." /></h2>
+    <h2 id="library" style={{ fontSize: "1.5rem", marginTop: "3rem" }}>Picture and video library <Info text="Your uploaded pictures and videos plus the pictures built into the site. Uploading only saves the file: it shows on the website once you use it above or as a project cover. A picture that is in use can’t be deleted." /></h2>
     <p className="lead">Uploaded files are saved to {process.env.BLOB_READ_WRITE_TOKEN ? "Vercel Blob storage, which persists across redeploys." : "this server’s own disk, which may not survive a redeploy: keep a copy of anything important."}</p>
     <div id="upload"><MediaUploadForm /></div>
     <h3 style={{ marginTop: "2rem" }}>Your uploads ({rows.length})</h3>
     {rows.length === 0 && <p style={{ color: "var(--mut)" }}>Nothing uploaded yet.</p>}
     <div className="grid">{rows.map((m) => <div key={m.id}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={m.path} alt={m.alt} style={{ width: "100%", aspectRatio: "4/3", objectFit: "cover", borderRadius: ".75rem" }} />
+      {m.mime?.startsWith("video/")
+        ? <video src={m.path} controls muted preload="metadata" style={{ width: "100%", aspectRatio: "4/3", objectFit: "cover", borderRadius: ".75rem", background: "#111" }} />
+        // eslint-disable-next-line @next/next/no-img-element
+        : <img src={m.path} alt={m.alt} style={{ width: "100%", aspectRatio: "4/3", objectFit: "cover", borderRadius: ".75rem" }} />}
       <label style={{ display: "block", marginTop: ".5rem" }}><span>Path <Info text="Copy this into a project’s Cover image box, or choose the image from the library menu in a place above." /></span>
         <PathField value={m.path} /></label>
       <p style={{ color: "var(--mut)", fontSize: ".9rem" }}>{m.alt}</p>
-      <ActionButton action={deleteMedia} fields={{ id: String(m.id) }} label="Delete" confirm="Permanently delete this image? This cannot be undone." />
+      <ActionButton action={deleteMedia} fields={{ id: String(m.id) }} label="Delete" confirm="Permanently delete this file? This cannot be undone." />
     </div>)}</div>
     <h3 style={{ marginTop: "2rem" }}>Built-in pictures ({builtIn.length}) <Info text="Pictures that come with the website. They can be used anywhere above or as a project cover, but not deleted." /></h3>
     <div className="grid">{builtIn.map((m) => <div key={m.path}>

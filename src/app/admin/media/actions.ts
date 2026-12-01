@@ -1,6 +1,5 @@
 "use server";
-import { randomBytes } from "node:crypto";
-import { mkdir, writeFile, unlink } from "node:fs/promises";
+import { unlink } from "node:fs/promises";
 import path from "node:path";
 import { revalidatePath } from "next/cache";
 import { eq, like } from "drizzle-orm";
@@ -11,54 +10,43 @@ import { sniffImage } from "@/lib/validate";
 
 export type ActionState = { ok?: boolean; error?: string; message?: string };
 const MIME_EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif" };
-const MAX_BYTES = 8 * 1024 * 1024;
-const UPLOAD_DIR = path.join(process.cwd(), "public", "uploads");
-// Serverless hosts (Vercel and similar) run on a read-only filesystem, so writing to
-// public/uploads fails there. When BLOB_READ_WRITE_TOKEN is present (Vercel Blob storage
-// connected to the project) we store the file there instead; otherwise we fall back to
-// writing straight to disk, which still works for local dev and traditional Node hosts.
-const useBlob = !!process.env.BLOB_READ_WRITE_TOKEN;
 
-export async function uploadMedia(_: ActionState, fd: FormData): Promise<ActionState> {
+/** Called after a file has been uploaded straight to storage: checks it, then adds it to your library. */
+const BLOB_HOST = /^[a-z0-9-]+\.public\.blob\.vercel-storage\.com$/;
+const MAX_IMAGE = 15 * 1024 * 1024, MAX_VIDEO = 200 * 1024 * 1024;
+export async function registerUpload(input: { url: string; alt: string; mime: string }): Promise<ActionState & { id?: number }> {
   const s = await requireAdmin();
-  const file = fd.get("file");
-  const alt = z.string().trim().min(5).max(300).safeParse(fd.get("alt"));
-  if (!(file instanceof File) || file.size === 0) return { error: "Choose an image file first." };
-  if (!alt.success) return { error: "Describe the image in at least 5 characters (this is its alt text). Use between 5 and 300 characters." };
-  const ext = MIME_EXT[file.type];
-  if (!ext) return { error: "Only JPEG, PNG, WebP or GIF images are allowed." };
-  if (file.size > MAX_BYTES) return { error: "That file is larger than 8 MB. Please use a smaller image." };
-
-  const bytes = Buffer.from(await file.arrayBuffer());
-  const real = sniffImage(bytes);
-  if (!real) return { error: "That file isn't a real JPEG, PNG, WebP or GIF image (its contents don't match). Please export it again and retry." };
-  if (real !== file.type) return { error: `That file is actually ${real.replace("image/", "").toUpperCase()}, not ${file.type.replace("image/", "").toUpperCase()}. Re-save it with the right extension and try again.` };
-
-  const filename = `${Date.now()}-${randomBytes(6).toString("hex")}.${ext}`;
-  let publicPath: string;
+  const alt = z.string().trim().min(2, "Please add a short description (at least 2 characters).").max(300, "The description is too long (300 characters at most).").safeParse(input.alt);
+  if (!alt.success) return { error: alt.error.issues[0].message };
+  let u: URL; try { u = new URL(input.url); } catch { return { error: "That upload link is not valid." }; }
+  if (u.protocol !== "https:" || !BLOB_HOST.test(u.hostname)) return { error: "That file was not uploaded through this admin, so I did not add it." };
+  const isVideo = input.mime.startsWith("video/"), isImage = !!MIME_EXT[input.mime];
+  if (!isVideo && !isImage) return { error: "Only JPEG, PNG, WebP, GIF pictures and MP4, WebM or MOV videos are allowed." };
+  // Check the stored file really is what it says (size, and for pictures the real file type).
   try {
-    if (useBlob) {
-      const { put } = await import("@vercel/blob");
-      const blob = await put(filename, bytes, { access: "public", contentType: file.type });
-      publicPath = blob.url;
-    } else {
-      await mkdir(UPLOAD_DIR, { recursive: true });
-      await writeFile(path.join(UPLOAD_DIR, filename), bytes);
-      publicPath = `/uploads/${filename}`;
+    const head = await fetch(input.url, { headers: { Range: "bytes=0-15" }, signal: AbortSignal.timeout(10000) });
+    if (!head.ok) return { error: "I could not find the uploaded file. Please try uploading again." };
+    const total = Number((head.headers.get("content-range") ?? "").split("/")[1] ?? head.headers.get("content-length") ?? 0);
+    if (total > (isVideo ? MAX_VIDEO : MAX_IMAGE)) return { error: isVideo ? "That video is larger than 200 MB. Please compress it and try again." : "That picture is larger than 15 MB. Please make it smaller and try again." };
+    if (isImage) {
+      const real = sniffImage(new Uint8Array(await head.arrayBuffer()));
+      if (!real) return { error: "That file is not a real JPEG, PNG, WebP or GIF picture. Please export it again and retry." };
     }
-  } catch { return { error: "The file couldn't be stored (storage is unavailable or read-only). Nothing was uploaded. Please try again in a minute." }; }
-  const [row] = await db().insert(schema.media).values({ path: publicPath, alt: alt.data, mime: file.type }).$returningId();
-  await logActivity(s.uid, "media.upload", "media", row.id, { path: publicPath });
+  } catch { return { error: "I could not check the uploaded file. Please try again." }; }
+  const exists = await db().select({ id: schema.media.id }).from(schema.media).where(eq(schema.media.path, input.url)).limit(1);
+  if (exists.length) return { ok: true, id: exists[0].id, message: "Already in your library." };
+  const [row] = await db().insert(schema.media).values({ path: input.url, alt: alt.data, mime: input.mime }).$returningId();
+  await logActivity(s.uid, "media.upload", "media", row.id, { path: input.url });
   revalidatePath("/admin/media");
-  return { ok: true, message: `Uploaded. Copy its path below into a Project, Slot or SEO field.` };
+  return { ok: true, id: row.id, message: isVideo ? "Video saved to your library." : "Picture saved to your library." };
 }
 
 export async function deleteMedia(_: ActionState, fd: FormData): Promise<ActionState> {
   const s = await requireAdmin();
   const id = z.coerce.number().int().positive().safeParse(fd.get("id"));
-  if (!id.success) return { error: "Invalid image." };
+  if (!id.success) return { error: "Invalid file." };
   const [row] = await db().select().from(schema.media).where(eq(schema.media.id, id.data)).limit(1);
-  if (!row) return { error: "That image was already deleted." };
+  if (!row) return { error: "That file was already deleted." };
   const usedByProject = await db().select({ title: schema.projects.title }).from(schema.projects).where(eq(schema.projects.coverPath, row.path)).limit(1);
   if (usedByProject.length) return { error: `Can't delete: it's the cover of “${usedByProject[0].title}”. Change that project's cover first.` };
   const usedBySlot = await db().select({ key: schema.contentBlocks.key }).from(schema.contentBlocks).where(like(schema.contentBlocks.value, `%${row.path.replace(/[%_\\]/g, "\\$&")}%`)).limit(1);

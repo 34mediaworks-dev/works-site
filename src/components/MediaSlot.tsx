@@ -31,9 +31,14 @@ export function MediaSlot({ data, ratio, priority }: { data: SlotData; ratio?: s
 
   const id = cur.type === "youtube" ? youTubeId(cur.src) : null;
   const play = seen && !reduced ? 1 : 0;
+  const isFile = cur.type === "video";
   return (
     <div ref={box} className="slot" style={ratio ? { aspectRatio: ratio } : undefined} role={rotating ? "group" : undefined} aria-roledescription={rotating ? "carousel" : undefined}>
-      {id
+      {isFile
+        ? (seen
+          ? <video key={`${cur.src}-${i}`} src={cur.src} autoPlay={!reduced} muted loop playsInline controls preload="metadata" aria-label={cur.alt} />
+          : <div className="slot-wait" aria-label={cur.alt} />)
+        : id
         ? (seen
           ? <iframe key={`${id}-${i}`} src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=${play}&mute=1&playsinline=1&loop=1&playlist=${id}&rel=0`} title={cur.alt} allow="autoplay; accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
           // eslint-disable-next-line @next/next/no-img-element
