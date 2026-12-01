@@ -10,6 +10,8 @@ export const enquirySchema = z.object({
   kind: z.enum(["enquiry", "callback"], { errorMap: () => ({ message: "Choose a request type." }) }).default("enquiry"),
   website: z.string().max(0).optional(), // honeypot: must stay empty
   ts: z.coerce.number(),                  // form render time, for min-fill-time check
+}).superRefine((v, ctx) => {
+  if (v.kind === "callback" && (v.phone ?? "").replace(/\D/g, "").length < 7) ctx.addIssue({ code: "custom", path: ["phone"], message: "For a callback please add a phone number (at least 7 digits) so I can ring you." });
 });
 export const makeReference = () => "WRK-" + new Date().getFullYear() + "-" + randomBytes(3).toString("hex").toUpperCase();
 export const dedupeKey = (email: string, message: string) => sha256(email.toLowerCase() + "|" + message.replace(/\s+/g, " ").toLowerCase());

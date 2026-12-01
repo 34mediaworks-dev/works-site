@@ -7,10 +7,29 @@ export const revalidate = 60;
 export async function generateMetadata(): Promise<Metadata> { return withSeo("/contact", SEO_DEFAULTS["/contact"]); }
 export default async function Contact() {
   const [site, lead, services] = await Promise.all([getSite(), getContent("contact.lead"), getServices()]);
-  return (<><h1>Let’s Work <em>Together</em></h1>
+  const tel = site.phone.replace(/\s/g, ""), wa = `https://wa.me/${site.phone.replace(/[^\d]/g, "")}`;
+  return (<>
+    <p className="eyebrow">Contact</p>
+    <h1>Let’s Work <em>Together</em></h1>
     <p className="lead">{lead}</p>
-    <section className="split"><EnquiryForm services={services} />
-      <address style={{ fontStyle: "normal" }}><h2 style={{ fontSize: "1.5rem" }}>My Contact</h2>
-        <p>{site.person}<br /><a href={`tel:${site.phone.replace(/\s/g, "")}`}>{site.phone}</a><br /><a href={`mailto:${site.email}`}>{site.email}</a><br /><a href={site.instagram} target="_blank" rel="noopener noreferrer">{site.handle}</a><br /><a href={`https://wa.me/${site.phone.replace(/[^\d]/g, "")}`} target="_blank" rel="noopener noreferrer">Message on WhatsApp</a></p>
-        <p><BookCallButton url={site.bookingUrl} /></p></address></section></>);
+    <section className="c-grid">
+      <EnquiryForm services={services} />
+      <aside className="c-side" aria-label="Other ways to reach me">
+        <div className="c-card">
+          <h2>Prefer to talk?</h2>
+          <p className="c-note">Book a 30-minute call at a time that suits you, or message me directly.</p>
+          <div className="c-actions"><BookCallButton url={site.bookingUrl} /><a className="btn ghost" href={wa} target="_blank" rel="noopener noreferrer">WhatsApp</a></div>
+        </div>
+        <address className="c-card">
+          <h2>Direct contact</h2>
+          <dl>
+            <dt>Email</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
+            <dt>Phone</dt><dd><a href={`tel:${tel}`}>{site.phone}</a></dd>
+            <dt>Instagram</dt><dd><a href={site.instagram} target="_blank" rel="noopener noreferrer">{site.handle}</a></dd>
+            <dt>Based in</dt><dd>India · working across the country</dd>
+          </dl>
+        </address>
+        <div className="c-card c-reply"><strong>Reply time</strong><p>I answer every message personally, usually within one working day.</p></div>
+      </aside>
+    </section></>);
 }

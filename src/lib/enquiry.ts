@@ -2,7 +2,8 @@ import "server-only";
 import { and, eq, gt } from "drizzle-orm";
 import type { z } from "zod";
 import { db, schema } from "@/db";
-import { sendEmail, clientConfirmation, ownerAlert } from "./email";
+import { sendEmail, getBrand } from "./email";
+import { clientConfirmationMail, ownerAlertMail } from "./email-templates";
 import { getSetting } from "./content";
 
 export { enquirySchema, makeReference, dedupeKey } from "./enquiry-pure";
@@ -36,8 +37,11 @@ export async function dispatchNotifications(enquiryId: number) {
   const notes = await d.select().from(schema.notifications).where(eq(schema.notifications.enquiryId, enquiryId));
   for (const n of notes) {
     if (n.status === "sent") continue;
-    const to = n.type === "client_confirmation" ? e.email : (await getSetting("owner_notify_email")) || process.env.OWNER_NOTIFY_EMAIL || "";
-    const res = to ? await sendEmail(to, n.type === "client_confirmation" ? `We received your enquiry ${e.reference}` : `New enquiry ${e.reference}`, n.type === "client_confirmation" ? clientConfirmation(e.name, e.reference) : ownerAlert(e)) : { ok: false as const, error: "No recipient configured" };
+    const owner = (await getSetting("owner_notify_email")) || process.env.OWNER_NOTIFY_EMAIL || "";
+    const to = n.type === "client_confirmation" ? e.email : owner;
+    const brand = await getBrand();
+    const mail = n.type === "client_confirmation" ? clientConfirmationMail(brand, e) : ownerAlertMail(brand, e);
+    const res = to ? await sendEmail(to, mail.subject, mail.html, { text: mail.text, replyTo: n.type === "client_confirmation" ? brand.email : e.email }) : { ok: false as const, error: "No recipient configured" };
     await d.insert(schema.emailLogs).values({ notificationId: n.id, toAddress: to || "(none)", providerId: res.ok ? res.id : null, error: res.ok ? null : res.error });
     await d.update(schema.notifications).set({ status: res.ok ? "sent" : "failed" }).where(eq(schema.notifications.id, n.id));
   }

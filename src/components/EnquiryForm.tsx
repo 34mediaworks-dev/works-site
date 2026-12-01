@@ -14,19 +14,32 @@ export function EnquiryForm({ services }: { services: { slug: string; title: str
   useEffect(() => {
     if (state.ok) { track("contact_form_submit"); pushDataLayerEvent("generate_lead"); }
   }, [state.ok]);
-  if (state.ok) return <p className="ok" role="status">Thank you — your enquiry has been received. Reference: <strong>{state.reference}</strong>. A confirmation email is on its way.</p>;
+  if (state.ok) return (
+    <div className="c-card c-done" role="status">
+      <div className="c-check" aria-hidden="true">✓</div>
+      <h2>Thank you — it’s with me now.</h2>
+      <p>Your reference is <strong>{state.reference}</strong>. A confirmation email is on its way (check spam if you don’t see it). I usually reply within one working day.</p>
+    </div>
+  );
   return (
-    <form className="f" onSubmit={f.onSubmit} onChange={f.onChange}>
+    <form className="c-card c-form" onSubmit={f.onSubmit} onChange={f.onChange} noValidate={false}>
       <input type="hidden" name="ts" value={ts} />
       <div className="hp" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
-      <label>Name<input name="name" required minLength={2} maxLength={120} autoComplete="name" /></label>
-      <label>Email<input name="email" type="email" required maxLength={255} autoComplete="email" /></label>
-      <label>Phone (optional)<input name="phone" type="tel" maxLength={40} pattern="[0-9+()\-\s]*" title="Digits, spaces, + ( ) and - only" autoComplete="tel" /></label>
-      <label>What do you need?<select name="service" defaultValue=""><option value="">Not sure yet</option>{services.map((s) => <option key={s.slug}>{s.title}</option>)}</select></label>
-      <label>Tell me about your project<textarea name="message" rows={6} required minLength={10} maxLength={5000} /></label>
-      <label><span>Request type</span><select name="kind" defaultValue="enquiry"><option value="enquiry">Project enquiry</option><option value="callback">Request a callback</option></select></label>
+      <fieldset className="c-kind"><legend>How would you like me to respond?</legend>
+        <label className="c-pill"><input type="radio" name="kind" value="enquiry" defaultChecked /><span>Project enquiry<small>I’ll reply by email</small></span></label>
+        <label className="c-pill"><input type="radio" name="kind" value="callback" /><span>Request a callback<small>I’ll phone you</small></span></label>
+      </fieldset>
+      <div className="c-row">
+        <label>Your name<input name="name" required minLength={2} maxLength={120} autoComplete="name" placeholder="Full name" /></label>
+        <label>Email<input name="email" type="email" required maxLength={255} autoComplete="email" placeholder="you@example.com" /></label>
+      </div>
+      <div className="c-row">
+        <label>Phone <span className="c-opt">(optional — needed for a callback)</span><input name="phone" type="tel" maxLength={40} pattern="[0-9+()\-\s]*" title="Digits, spaces, + ( ) and - only" autoComplete="tel" placeholder="+91 …" /></label>
+        <label>What do you need?<select name="service" defaultValue=""><option value="">Not sure yet</option>{services.map((s) => <option key={s.slug}>{s.title}</option>)}</select></label>
+      </div>
+      <label>Tell me about your project<textarea name="message" rows={6} required minLength={10} maxLength={5000} placeholder="What’s the idea, who is it for, and roughly when do you need it?" /></label>
       {f.error && <p className="err" role="alert">{f.error}</p>}
-      <button className="btn" disabled={f.pending}>{f.pending ? "Sending…" : "Send enquiry"}</button>
+      <div className="c-submit"><button className="btn" disabled={f.pending}>{f.pending ? "Sending…" : "Send message"}</button><small>By sending you agree to our <a href="/privacy-policy">Privacy Policy</a>.</small></div>
     </form>
   );
 }

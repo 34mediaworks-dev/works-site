@@ -3,7 +3,8 @@ import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { requireAdmin, logActivity } from "@/lib/auth";
-import { sendEmail } from "@/lib/email";
+import { sendEmail, getBrand } from "@/lib/email";
+import { testMail } from "@/lib/email-templates";
 import { recordChange, snapshot } from "@/lib/history";
 import { SETTING_FIELDS, getSetting } from "@/lib/content";
 import { isEmail, isPhone, isHttpsUrl, isInstagramUrl } from "@/lib/validate";
@@ -38,7 +39,8 @@ export async function sendTestEmail(_: ActionState, _fd: FormData): Promise<Acti
   const s = await requireAdmin(["owner"]);
   const to = (await getSetting("owner_notify_email")) || process.env.OWNER_NOTIFY_EMAIL || "";
   if (!to) return { error: "No alert email is set. Add one under “Where new-enquiry alerts go” above, then try again." };
-  const r = await sendEmail(to, "Test email from your .WORKS admin", "<p>If you can read this, the email connection works: enquiry confirmations and alerts will be delivered.</p>");
+  const m = testMail(await getBrand(), to);
+  const r = await sendEmail(to, m.subject, m.html, { text: m.text });
   await logActivity(s.uid, "email.test", "email", undefined, { to, ok: r.ok });
   return r.ok ? { ok: true, message: `Sent to ${to} — check that inbox (and spam).` } : { error: `Couldn't send: ${r.error}` };
 }
