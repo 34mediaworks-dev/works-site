@@ -35,14 +35,14 @@ export async function dispatchNotifications(enquiryId: number) {
   const [e] = await d.select().from(schema.enquiries).where(eq(schema.enquiries.id, enquiryId)).limit(1);
   if (!e) return;
   const notes = await d.select().from(schema.notifications).where(eq(schema.notifications.enquiryId, enquiryId));
-  for (const n of notes) {
-    if (n.status === "sent") continue;
-    const owner = (await getSetting("owner_notify_email")) || process.env.OWNER_NOTIFY_EMAIL || "";
+  const brand = await getBrand();
+  const owner = (await getSetting("owner_notify_email")) || process.env.OWNER_NOTIFY_EMAIL || "";
+  // Both emails go out at the same time so the visitor is not kept waiting.
+  await Promise.all(notes.filter((n) => n.status !== "sent").map(async (n) => {
     const to = n.type === "client_confirmation" ? e.email : owner;
-    const brand = await getBrand();
     const mail = n.type === "client_confirmation" ? clientConfirmationMail(brand, e) : ownerAlertMail(brand, e);
     const res = to ? await sendEmail(to, mail.subject, mail.html, { text: mail.text, replyTo: n.type === "client_confirmation" ? brand.email : e.email }) : { ok: false as const, error: "No recipient configured" };
     await d.insert(schema.emailLogs).values({ notificationId: n.id, toAddress: to || "(none)", providerId: res.ok ? res.id : null, error: res.ok ? null : res.error });
     await d.update(schema.notifications).set({ status: res.ok ? "sent" : "failed" }).where(eq(schema.notifications.id, n.id));
-  }
+  }));
 }

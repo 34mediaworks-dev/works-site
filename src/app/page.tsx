@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> { const d = SEO_DEFA
 
 export default async function Home() {
   const [tagline, heading, lead, numbers, projects, site, sl, sc, sr] = await Promise.all([getContent("home.tagline"), getContent("home.heading"), getContent("home.lead"), getNumbers(), getProjects(), getSite(), getSlot("home.hero.left"), getSlot("home.hero.center"), getSlot("home.hero.right")]);
-  const ld = { "@context": "https://schema.org", "@type": "Person", name: site.person, jobTitle: "Filmmaker, Visual Storyteller, Creative Director", email: site.email, telephone: site.phone, brand: { "@type": "Brand", name: ".WORKS" }, url: process.env.SITE_URL };
+  const ld = { "@context": "https://schema.org", "@type": "Person", name: site.person, jobTitle: "Filmmaker, Visual Storyteller, Creative Director", email: site.email, telephone: site.phone, brand: { "@type": "Brand", name: ".WORKS" }, url: process.env.SITE_URL, sameAs: [site.instagram, ...site.socials.map((x) => x.url)] };
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />

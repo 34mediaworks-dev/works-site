@@ -6,6 +6,7 @@ import "./globals.css";
 import { SITE } from "@/content/site";
 import { GoogleTagManagerScript, GoogleTagManagerNoscript } from "@/components/GoogleTagManager";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
+import { HideOnAdmin } from "@/components/HideOnAdmin";
 import { getSite } from "@/lib/content";
 
 const base = process.env.SITE_URL ?? "http://localhost:3000";
@@ -23,7 +24,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en-IN">
       <body>
-        <GoogleTagManagerNoscript />
+        <HideOnAdmin><GoogleTagManagerNoscript /></HideOnAdmin>
         <a className="skip" href="#main">Skip to content</a>
         <div className="frame">
           <header className="site">
@@ -33,13 +34,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <main id="main">{children}</main>
           <footer className="site">
             <span>© {new Date().getFullYear()} {SITE.name} · {SITE.person} · <a href={site.instagram} target="_blank" rel="noopener noreferrer">{site.handle}</a></span>
-            <span><Link href="/privacy-policy">Privacy</Link> · <Link href="/terms">Terms</Link></span>
+            <span>{site.socials.map((x) => <span key={x.name}><a href={x.url} target="_blank" rel="noopener noreferrer">{x.name}</a> · </span>)}<Link href="/privacy-policy">Privacy</Link> · <Link href="/terms">Terms</Link></span>
           </footer>
         </div>
-        <Analytics />
-        <SpeedInsights />
-        <GoogleTagManagerScript />
-        <WhatsAppButton phone={site.phone} message={site.whatsappMessage} />
+        <HideOnAdmin><Analytics /><SpeedInsights /><GoogleTagManagerScript /><WhatsAppButton phone={site.phone} message={site.whatsappMessage} /></HideOnAdmin>
       </body>
     </html>
   );

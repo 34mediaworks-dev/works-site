@@ -9,5 +9,5 @@ export async function submitEnquiry(_: FormState, fd: FormData): Promise<FormSta
   const h = await headers();
   const ip = (h.get("x-forwarded-for")?.split(",")[0] ?? "unknown").trim().slice(0, 64);
   try { const r = await createEnquiry(parsed.data, ip); return r.ok ? { ok: true, reference: r.reference } : { error: r.error }; }
-  catch { return { error: "Something went wrong on our side. Please email us directly." }; }
+  catch { return { error: "Sorry, something went wrong. Please email me directly or message me on WhatsApp." }; }
 }

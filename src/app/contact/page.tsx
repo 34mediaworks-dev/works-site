@@ -26,14 +26,13 @@ export default async function Contact() {
           <dl>
             <dt>Email</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
             <dt>Phone</dt><dd><a href={`tel:${tel}`}>{site.phone}</a></dd>
-            <dt>Instagram</dt><dd><a href={site.instagram} target="_blank" rel="noopener noreferrer">{site.handle}</a></dd>
             <dt>Based in</dt><dd>India · working across the country</dd>
           </dl>
         </address>
         <div className="c-card">
           <h2>Follow &amp; find me</h2>
           <ul className="c-social">
-            <li><a href={site.instagram} target="_blank" rel="noopener noreferrer">Instagram</a></li>
+            <li><a href={site.instagram} target="_blank" rel="noopener noreferrer">Instagram <span style={{ color: "var(--mut)" }}>{site.handle}</span></a></li>
             {site.socials.map((x) => <li key={x.name}><a href={x.url} target="_blank" rel="noopener noreferrer">{x.name}</a></li>)}
           </ul>
         </div>

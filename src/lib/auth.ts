@@ -1,7 +1,7 @@
 import "server-only";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { and, eq, gt, sql } from "drizzle-orm";
+import { and, eq, gt, lt, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { newToken, sha256 } from "./crypto";
 
@@ -15,6 +15,7 @@ export async function clientIp() {
 }
 export async function createSession(userId: number, mfaVerified: boolean) {
   const token = newToken();
+  await db().delete(schema.sessions).where(lt(schema.sessions.expiresAt, new Date())).catch(() => {});
   await db().insert(schema.sessions).values({ tokenHash: sha256(token), userId, mfaVerified, expiresAt: new Date(Date.now() + TTL_MS) });
   (await cookies()).set(COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", path: "/", maxAge: TTL_MS / 1000 });
 }

@@ -70,8 +70,10 @@ export async function getContent(key: ContentKey): Promise<string> {
   return row?.value || CONTENT[key].default;
 }
 export async function getAllContent(): Promise<Record<ContentKey, string>> {
+  const rows = await safe(async () => db().select().from(schema.contentBlocks), []);
+  const saved = new Map(rows.map((r) => [r.key, r.value]));
   const out = {} as Record<ContentKey, string>;
-  for (const k of Object.keys(CONTENT) as ContentKey[]) out[k] = await getContent(k);
+  for (const k of Object.keys(CONTENT) as ContentKey[]) out[k] = saved.get(k) || CONTENT[k].default;
   return out;
 }
 

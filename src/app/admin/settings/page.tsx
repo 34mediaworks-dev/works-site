@@ -9,6 +9,7 @@ import { ActionButton } from "@/components/ActionButton";
 import { db, schema } from "@/db";
 import { requireAdmin } from "@/lib/auth";
 import { SITE } from "@/content/site";
+import { DEFAULT_WA_MESSAGE } from "@/lib/whatsapp";
 import { seoId } from "@/lib/admin-index";
 import { PAGE_NAMES, SEO_DEFAULTS, getAllSeo, getSettings, SEO_PATHS } from "@/lib/content";
 import { sendTestEmail, sendSampleEmails } from "./actions";
@@ -39,7 +40,7 @@ export default async function Settings() {
   ];
   return <AdminShell title="Settings" help="Contact details used all over the site, how your pages look in Google, the status of every connected service, and who can sign in. Every value is checked before it is saved.">
     <h2 style={{ fontSize: "1.5rem" }}>Contact details &amp; links <Info text="Used in the footer, the Contact page, the WhatsApp button, the Book-a-call buttons and enquiry alert emails. Blank = built-in default." /></h2>
-    {owner ? <SettingsForm values={values} defaults={{ email: SITE.email, phone: SITE.phone, handle: SITE.handle, instagram: SITE.instagram, booking_url: SITE.bookingUrl, owner_notify_email: "" }} /> : <p className="lead">Only the owner can change these.</p>}
+    {owner ? <SettingsForm values={values} defaults={{ email: SITE.email, phone: SITE.phone, handle: SITE.handle, instagram: SITE.instagram, booking_url: SITE.bookingUrl, whatsapp_message: DEFAULT_WA_MESSAGE, owner_notify_email: "" }} /> : <p className="lead">Only the owner can change these.</p>}
 
     <h2 id="integrations" style={{ fontSize: "1.5rem", marginTop: "3rem" }}>Connections &amp; integrations <Info text="A health view of every service the website depends on. Green = working, amber = needs your attention. Secrets are never shown here." /></h2>
     <div className="wrap-x"><table><thead><tr><th>Service</th><th>Status<Info text="Based on what is configured on the server right now." /></th><th>Details</th></tr></thead><tbody>

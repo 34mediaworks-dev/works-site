@@ -49,6 +49,8 @@ export async function deleteMedia(_: ActionState, fd: FormData): Promise<ActionS
   if (!row) return { error: "That file was already deleted." };
   const usedByProject = await db().select({ title: schema.projects.title }).from(schema.projects).where(eq(schema.projects.coverPath, row.path)).limit(1);
   if (usedByProject.length) return { error: `Can't delete: it's the cover of “${usedByProject[0].title}”. Change that project's cover first.` };
+  const usedBySeo = await db().select({ path: schema.seoMeta.path }).from(schema.seoMeta).where(eq(schema.seoMeta.ogImage, row.path)).limit(1);
+  if (usedBySeo.length) return { error: `Can't delete: it's the share picture for ${usedBySeo[0].path}. Change that in Admin, Settings first.` };
   const usedBySlot = await db().select({ key: schema.contentBlocks.key }).from(schema.contentBlocks).where(like(schema.contentBlocks.value, `%${row.path.replace(/[%_\\]/g, "\\$&")}%`)).limit(1);
   if (usedBySlot.length) return { error: "Can't delete: it's used in a Media slot (home/About/project pages). Remove it from Media slots first." };
   if (row.path.startsWith("http")) {

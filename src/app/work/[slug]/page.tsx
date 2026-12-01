@@ -21,7 +21,7 @@ export default async function Project({ params }: Props) {
   const ld = { "@context": "https://schema.org", "@type": "CreativeWork", name: p.title, description: p.summary, creator: { "@type": "Person", name: "Yogeshwar R" }, image: p.cover };
   return (<article>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
-    <p className="eyebrow"><Link href="/work">← Work</Link> · {p.client}</p><h1>{p.title}</h1>
+    <p className="eyebrow"><Link href="/work">← Work</Link>{p.client && p.client !== p.title ? ` · ${p.client}` : ""}</p><h1>{p.title}</h1>
     {slot
       ? <div style={{ borderRadius: "1.25rem", overflow: "hidden" }}><MediaSlot data={slot} ratio="16/9" priority /></div>
       : <Image src={p.cover} alt={p.alt} width={d.width} height={d.height} priority style={{ borderRadius: "1.25rem", width: "100%", height: "auto" }} sizes="100vw" />}
