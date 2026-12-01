@@ -1,4 +1,5 @@
 import { desc } from "drizzle-orm";
+import { PathField } from "@/components/PathField";
 import { db, schema } from "@/db";
 import { AdminShell } from "@/components/AdminShell";
 import { MediaUploadForm } from "@/components/MediaUploadForm";
@@ -33,7 +34,7 @@ export default async function Media() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={m.path} alt={m.alt} style={{ width: "100%", aspectRatio: "4/3", objectFit: "cover", borderRadius: ".75rem" }} />
       <label style={{ display: "block", marginTop: ".5rem" }}><span>Path <Info text="Copy this into a project’s Cover image box, or choose the image from the library menu in a place above." /></span>
-        <input readOnly value={m.path} onFocus={(e) => e.currentTarget.select()} /></label>
+        <PathField value={m.path} /></label>
       <p style={{ color: "var(--mut)", fontSize: ".9rem" }}>{m.alt}</p>
       <ActionButton action={deleteMedia} fields={{ id: String(m.id) }} label="Delete" confirm="Permanently delete this image? This cannot be undone." />
     </div>)}</div>
@@ -41,6 +42,6 @@ export default async function Media() {
     <div className="grid">{builtIn.map((m) => <div key={m.path}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={m.path} alt={m.alt} loading="lazy" style={{ width: "100%", aspectRatio: "4/3", objectFit: "cover", borderRadius: ".75rem" }} />
-      <input readOnly value={m.path} onFocus={(e) => e.currentTarget.select()} aria-label={`Path of ${m.alt}`} /></div>)}</div>
+      <PathField value={m.path} label={`Path of ${m.alt}`} /></div>)}</div>
   </AdminShell>;
 }
