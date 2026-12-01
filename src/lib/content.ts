@@ -3,11 +3,12 @@ import { asc, eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import { db, schema } from "@/db";
 import { projects as staticProjects, services as staticServices, SITE } from "@/content/site";
-import { SETTING_FIELDS } from "./settings-fields";
+import { SETTING_FIELDS, SOCIALS } from "./settings-fields";
+import { isUrlOn } from "./validate";
 import { parseSlot, type SlotData } from "./slots";
 import { parseNumbers, parseLines } from "./validate";
 import { PRIVACY, TERMS } from "./legal-text";
-export { SETTING_FIELDS };
+export { SETTING_FIELDS, SOCIALS };
 
 async function safe<T>(fn: () => Promise<T>, fallback: T): Promise<T> { try { return await fn(); } catch { return fallback; } }
 export const splitParas = (s?: string | null) => (s ?? "").split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
@@ -83,7 +84,8 @@ export async function getSettings() {
 export async function getSetting(key: (typeof SETTING_FIELDS)[number]["key"]) { return (await getSettings())[key]; }
 export async function getSite() {
   const s = await getSettings();
-  return { name: SITE.name, person: SITE.person, email: s.email || SITE.email, phone: s.phone || SITE.phone, handle: s.handle || SITE.handle, instagram: s.instagram || SITE.instagram, bookingUrl: s.booking_url || SITE.bookingUrl };
+  return { name: SITE.name, person: SITE.person, email: s.email || SITE.email, phone: s.phone || SITE.phone, handle: s.handle || SITE.handle, instagram: s.instagram || SITE.instagram, bookingUrl: s.booking_url || SITE.bookingUrl,
+    socials: SOCIALS.flatMap((x) => { const u = s[x.key]; return u && isUrlOn(u, x.hosts) ? [{ name: x.name, url: u }] : []; }) };
 }
 
 export const PAGE_NAMES: Record<string, string> = { "/": "Home page", "/about": "About page", "/work": "Work page", "/services": "Services page", "/contact": "Contact page", "/privacy-policy": "Privacy Policy page", "/terms": "Terms of Use page" };

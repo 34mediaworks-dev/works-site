@@ -6,8 +6,8 @@ import { requireAdmin, logActivity } from "@/lib/auth";
 import { sendEmail, getBrand } from "@/lib/email";
 import { testMail, clientConfirmationMail, ownerAlertMail, type EnquiryMail } from "@/lib/email-templates";
 import { recordChange, snapshot } from "@/lib/history";
-import { SETTING_FIELDS, getSetting } from "@/lib/content";
-import { isEmail, isPhone, isHttpsUrl, isInstagramUrl } from "@/lib/validate";
+import { SETTING_FIELDS, SOCIALS, getSetting } from "@/lib/content";
+import { isEmail, isPhone, isHttpsUrl, isInstagramUrl, isUrlOn } from "@/lib/validate";
 export type ActionState = { ok?: boolean; error?: string; message?: string };
 const RULES: Record<string, (v: string) => string | null> = {
   email: (v) => (isEmail(v) ? null : "Contact email isn't a valid email address."),
@@ -15,6 +15,7 @@ const RULES: Record<string, (v: string) => string | null> = {
   handle: (v) => (/^@?[A-Za-z0-9._]{2,60}$/.test(v) ? null : "Instagram handle should look like @yourname (letters, numbers, . and _)."),
   instagram: (v) => (isInstagramUrl(v) ? null : "Instagram URL must be an https://instagram.com/… link."),
   booking_url: (v) => (isHttpsUrl(v) ? null : "Booking link must be an https:// link (e.g. https://calendly.com/yourname)."),
+  ...Object.fromEntries(SOCIALS.map((x) => [x.key, (v: string) => (isUrlOn(v, x.hosts) ? null : `${x.name} link must be an https:// link on ${x.hosts[0]} (e.g. ${x.example}).`)])),
   owner_notify_email: (v) => (isEmail(v) ? null : "Alert email isn't a valid email address."),
 };
 export async function saveSettings(_: ActionState, fd: FormData): Promise<ActionState> {

@@ -29,6 +29,13 @@ export default async function Contact() {
             <dt>Based in</dt><dd>India · working across the country</dd>
           </dl>
         </address>
+        <div className="c-card">
+          <h2>Follow &amp; find me</h2>
+          <ul className="c-social">
+            <li><a href={site.instagram} target="_blank" rel="noopener noreferrer">Instagram</a></li>
+            {site.socials.map((x) => <li key={x.name}><a href={x.url} target="_blank" rel="noopener noreferrer">{x.name}</a></li>)}
+          </ul>
+        </div>
         <div className="c-card c-reply"><strong>Reply time</strong><p>I answer every message personally, usually within one working day.</p></div>
       </aside>
     </section></>);

@@ -9,6 +9,8 @@ const hostOf = (s: string) => { try { return new URL(s).hostname.replace(/^(www|
 /** An uploaded/bundled path ("/uploads/x.webp") or an https:// link. */
 export const isImageRef = (s: string) => (/^\/(?!\/)[^\s\\]+$/.test(s) && !s.includes("..")) || isHttpsUrl(s);
 export const isVideoLink = (s: string) => isHttpsUrl(s) && ["youtube.com", "youtu.be", "youtube-nocookie.com", "vimeo.com", "player.vimeo.com", "instagram.com"].includes(hostOf(s));
+/** https link whose host is (a subdomain of) one of the given domains, e.g. ["youtube.com","youtu.be"]. */
+export const isUrlOn = (s: string, hosts: readonly string[]) => isHttpsUrl(s) && hosts.some((h) => hostOf(s) === h || hostOf(s).endsWith("." + h));
 export const isInstagramUrl = (s: string) => isHttpsUrl(s) && hostOf(s) === "instagram.com";
 
 /** Real file type from the first bytes (the browser-supplied type can be faked). */
