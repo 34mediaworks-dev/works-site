@@ -25,11 +25,11 @@ export async function saveService(_: ActionState, fd: FormData): Promise<ActionS
   try {
     if (v.id) {
       const [old] = await db().select({ id: schema.services.id }).from(schema.services).where(eq(schema.services.id, v.id)).limit(1);
-      if (!old) return { error: "That service no longer exists — reload the page." };
+      if (!old) return { error: "That service no longer exists. Please reload the page." };
       before = await snapshot("service", v.id);
       await db().update(schema.services).set(values).where(eq(schema.services.id, v.id));
     } else { const [r] = await db().insert(schema.services).values(values).$returningId(); id = r.id; }
-  } catch (e) { return { error: isDuplicateKeyError(e) ? `The slug “${v.slug}” is already used by another service.` : "Could not save — nothing was changed. Please try again." }; }
+  } catch (e) { return { error: isDuplicateKeyError(e) ? `The slug “${v.slug}” is already used by another service.` : "Sorry, I could not save this. Nothing was changed. Please try again." }; }
   await recordChange(s.uid, "service", id!, before, await snapshot("service", id!), `Service “${v.title}”`);
   revalidatePath("/admin/services"); revalidatePath("/services"); revalidatePath("/contact");
   return { ok: true, message: v.id ? `“${v.title}” updated.` : `“${v.title}” added${v.published ? " and live on the site" : " as hidden"}.` };
@@ -49,7 +49,7 @@ export async function deleteService(_: ActionState, fd: FormData): Promise<Actio
 export async function importStarterServices(_: ActionState, _fd: FormData): Promise<ActionState> {
   const s = await requireAdmin();
   const [existing] = await db().select({ id: schema.services.id }).from(schema.services).limit(1);
-  if (existing) return { error: "Services are already editable — nothing to import." };
+  if (existing) return { error: "Services are already editable, so there is nothing to import." };
   try {
     await db().insert(schema.services).values(starter.map((x, i) => ({ slug: x.slug, title: x.title, description: x.text, published: true, sortOrder: i })));
   } catch { return { error: "Could not import the starter services. Nothing was changed." }; }

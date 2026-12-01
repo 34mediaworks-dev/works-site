@@ -12,7 +12,7 @@ const base = process.env.SITE_URL ?? "http://localhost:3000";
 
 export const metadata: Metadata = {
   metadataBase: new URL(base),
-  title: { default: ".WORKS — Film, Photography, Digital | Yogeshwar R", template: "%s | .WORKS" },
+  title: { default: ".WORKS | Film, Photography, Digital by Yogeshwar R", template: "%s | .WORKS" },
   description: SITE.tagline,
   openGraph: { siteName: ".WORKS", type: "website", locale: "en_IN" },
 };

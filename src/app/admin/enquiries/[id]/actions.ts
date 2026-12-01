@@ -21,15 +21,15 @@ export async function updateEnquiry(_: ActionState, fd: FormData): Promise<Actio
   await db().update(schema.enquiries).set({ status: status.data, adminNotes: notes.data.trim() || null }).where(eq(schema.enquiries.id, id.data));
   await recordChange(s.uid, "enquiry", id.data, before, await snapshot("enquiry", id.data), `Enquiry ${id.data} (status/notes)`);
   revalidatePath(`/admin/enquiries/${id.data}`); revalidatePath("/admin/enquiries");
-  return { ok: true, message: `Saved — status is now “${status.data.replace("_", " ")}”.` };
+  return { ok: true, message: `Saved. The status is now “${status.data.replace("_", " ")}”.` };
 }
 export async function retryEmails(_: ActionState, fd: FormData): Promise<ActionState> {
   const s = await requireAdmin(); const id = idSchema.safeParse(fd.get("id"));
   if (!id.success) return { error: "Invalid enquiry." };
-  try { await dispatchNotifications(id.data); } catch { return { error: "Couldn't reach the email service. Nothing was changed — try again shortly." }; }
+  try { await dispatchNotifications(id.data); } catch { return { error: "Couldn't reach the email service. Nothing was changed. Please try again in a moment." }; }
   await logActivity(s.uid, "enquiry.retry_emails", "enquiry", id.data);
   const notes = await db().select({ status: schema.notifications.status }).from(schema.notifications).where(eq(schema.notifications.enquiryId, id.data));
   revalidatePath(`/admin/enquiries/${id.data}`);
   const failed = notes.filter((n) => n.status !== "sent").length;
-  return failed ? { error: `${failed} email${failed === 1 ? "" : "s"} still not sent — check RESEND_API_KEY and the sender domain.` } : { ok: true, message: "All emails for this enquiry have been sent." };
+  return failed ? { error: `${failed} email${failed === 1 ? "" : "s"} still not sent. Please check the email connection in Admin, Settings.` } : { ok: true, message: "All emails for this enquiry have been sent." };
 }

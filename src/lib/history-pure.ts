@@ -18,13 +18,13 @@ export function flatten(entity: Entity, snap: Snap): Record<string, string> {
     out["items"] = d ? itemsSummary(d.items) : "(original picture)";
     return out;
   }
-  for (const [k, v] of Object.entries(snap)) { if (HIDDEN.has(k)) continue; out[FIELD_NAME[k] ?? k] = v === null || v === undefined || v === "" ? "—" : typeof v === "boolean" ? (v ? "yes" : "no") : String(v); }
+  for (const [k, v] of Object.entries(snap)) { if (HIDDEN.has(k)) continue; out[FIELD_NAME[k] ?? k] = v === null || v === undefined || v === "" ? "-" : typeof v === "boolean" ? (v ? "yes" : "no") : String(v); }
   return out;
 }
 /** Only the fields that differ. A missing side (created / deleted) shows every field. */
 export function diffSnaps(entity: Entity, before: Snap, after: Snap): { field: string; before: string; after: string }[] {
   const a = flatten(entity, before), b = flatten(entity, after);
-  return [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => (a[k] ?? "") !== (b[k] ?? "")).map((k) => ({ field: k, before: a[k] ?? "—", after: b[k] ?? "—" }));
+  return [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => (a[k] ?? "") !== (b[k] ?? "")).map((k) => ({ field: k, before: a[k] ?? "-", after: b[k] ?? "-" }));
 }
 export const sameSnap = (a: Snap, b: Snap) => JSON.stringify(strip(a)) === JSON.stringify(strip(b));
 function strip(s: Snap) { if (!s) return null; const o: Record<string, unknown> = {}; for (const k of Object.keys(s).sort()) if (k !== "createdAt" && k !== "updatedAt") o[k] = s[k]; return o; }

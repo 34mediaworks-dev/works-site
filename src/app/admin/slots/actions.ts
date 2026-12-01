@@ -12,9 +12,9 @@ export async function saveSlot(_: SlotState, fd: FormData): Promise<SlotState> {
   const s = await requireAdmin();
   const name = String(fd.get("name") ?? "");
   const projects = await getAllProjectsAdmin();
-  const known = SLOTS.find((x) => x.name === name)?.label ?? projects.map((p) => ({ n: `project.${p.slug}`, l: `Project page — ${p.title}` })).find((x) => x.n === name)?.l;
+  const known = SLOTS.find((x) => x.name === name)?.label ?? projects.map((p) => ({ n: `project.${p.slug}`, l: `Project page: ${p.title}` })).find((x) => x.n === name)?.l;
   if (!known) return { error: "Unknown place." };
-  let raw: unknown; try { raw = JSON.parse(String(fd.get("items") ?? "[]")); } catch { return { error: "Couldn't read the list — reload the page and try again." }; }
+  let raw: unknown; try { raw = JSON.parse(String(fd.get("items") ?? "[]")); } catch { return { error: "Couldn't read the list: reload the page and try again." }; }
   const { items, error } = validateItems(raw);
   if (error) return { error: error + " Nothing was saved." };
   const key = `slot.${name}`, before = await snapshot("content_block", key);

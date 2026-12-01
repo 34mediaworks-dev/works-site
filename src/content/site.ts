@@ -8,7 +8,7 @@ export const projects = [
     tags: ["Documentary storytelling", "Organic agriculture", "Sustainable dairy"], role: "Cinematography, filming, editing & documentary production",
     summary: "A documentary look at the farmer-centred approach behind Akshayakalpa Organic's milk and dairy products.",
     body: ["Akshayakalpa Organic is an Indian organic food and dairy enterprise focused on producing organic milk and dairy products through a farmer-centred approach to agriculture. It works with farmers to promote organic farming practices and build more sustainable farming systems.", "The project focuses on the people, practices and processes that contribute to the organisation's vision, offering an inside look at the relationship between farming, food and sustainability."] },
-  { slug: "power-of-biogas", title: "The Power of Biogas — Episode 3", client: "Documentary series", cover: "project-biogas" as ImgKey, alt: "Title card for The Power of Biogas, Episode 3, with a cow's face against a cloudy sky",
+  { slug: "power-of-biogas", title: "The Power of Biogas, Episode 3", client: "Documentary series", cover: "project-biogas" as ImgKey, alt: "Title card for The Power of Biogas, Episode 3, with a cow's face against a cloudy sky",
     tags: ["Documentary storytelling", "Sustainability"], role: "Filmmaking",
     summary: "Episode 3 of a documentary series on biogas.",
     body: ["Episode 3 of The Power of Biogas, a documentary series. (Add the full project description in the admin or in src/content/site.ts.)"] },
@@ -22,7 +22,7 @@ export const projects = [
     body: ["Visual content connected to sport, outdoor experiences and community engagement. Through visual storytelling, the aim is to capture the energy of real experiences and present them in a way that connects with audiences while reflecting the spirit of the activities being documented."] },
 ];
 export const services = [
-  { slug: "documentary-filmmaking", title: "Documentary filmmaking", text: "Story-led films about people, practices and places — from organic farming to traditional craft." },
+  { slug: "documentary-filmmaking", title: "Documentary filmmaking", text: "Story-led films about people, practices and places, from organic farming to traditional craft." },
   { slug: "commercial-brand-content", title: "Commercial & brand content", text: "Short-form and campaign content for brands and communities, built around real experiences." },
   { slug: "photography", title: "Photography", text: "Original photography with a documentary eye for place, culture and character." },
   { slug: "editing-post-production", title: "Video editing & post-production", text: "Editing, colour and finishing that keeps the story clear and the craft strong." },

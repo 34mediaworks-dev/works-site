@@ -12,7 +12,7 @@ export default async function Projects() {
     <ProjectForm />
     {rows.length > 0 && <><h2 style={{ fontSize: "1.5rem", marginTop: "2.5rem" }}>Your projects ({rows.length}) <Info text="Lowest “order” number appears first. Hide removes a project from the website without deleting it; Delete is permanent." /></h2>
       {rows.map((p) => <div key={p.id} style={{ borderTop: "1px solid #222", padding: "1.5rem 0" }}>
-        <p>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={p.cover} alt="" width={64} height={48} style={{ objectFit: "cover", borderRadius: ".4rem", verticalAlign: "middle", marginRight: ".75rem" }} /><strong>{p.title}</strong> ({p.slug}) — {p.published ? "live" : "hidden"} · <a href={`/work/${p.slug}`} target="_blank" rel="noopener noreferrer">view ↗</a>
+        <p>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={p.cover} alt="" width={64} height={48} style={{ objectFit: "cover", borderRadius: ".4rem", verticalAlign: "middle", marginRight: ".75rem" }} /><strong>{p.title}</strong> ({p.slug}), {p.published ? "live" : "hidden"} · <a href={`/work/${p.slug}`} target="_blank" rel="noopener noreferrer">view ↗</a>
           <span style={{ marginLeft: ".75rem" }}><ActionButton action={togglePublished} fields={{ id: String(p.id), published: p.published ? "0" : "1" }} label={p.published ? "Hide" : "Publish"} confirm={p.published ? `Hide “${p.title}” from the live site?` : undefined} /></span>
           <span style={{ marginLeft: ".5rem" }}><ActionButton action={deleteProject} fields={{ id: String(p.id) }} label="Delete" confirm={`Permanently delete “${p.title}”? This cannot be undone.`} /></span></p>
         <details><summary>Edit</summary><ProjectForm p={p} /></details>

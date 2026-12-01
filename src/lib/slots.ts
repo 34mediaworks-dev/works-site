@@ -21,10 +21,10 @@ export const SLOT_DEFAULTS: Record<string, SlotItem[]> = {
 
 /** Fixed places on the site whose media can be managed from Admin → Media slots. Project pages are added dynamically as `project.<slug>`. */
 export const SLOTS = [
-  { name: "home.hero.left", label: "Home page — hero, left picture" },
-  { name: "home.hero.center", label: "Home page — hero, centre picture" },
-  { name: "home.hero.right", label: "Home page — hero, right picture" },
-  { name: "about.portrait", label: "About page — portrait" },
+  { name: "home.hero.left", label: "Home page: hero, left picture" },
+  { name: "home.hero.center", label: "Home page: hero, centre picture" },
+  { name: "home.hero.right", label: "Home page: hero, right picture" },
+  { name: "about.portrait", label: "About page: portrait" },
 ] as const;
 
 const YT_ID = /^[A-Za-z0-9_-]{11}$/;
@@ -59,7 +59,7 @@ export function validateItems(raw: unknown): { items: SlotItem[]; error?: string
     let alt = typeof o.alt === "string" ? o.alt.trim() : "";
     if (alt.length > 300) return { items, error: `${n}: the description is too long (max 300 characters).` };
     if (!alt) alt = type === "youtube" ? "Video" : "";
-    if (type === "image" && alt.length < 2) return { items, error: `${n}: describe the picture (at least 2 characters) — it helps blind visitors and Google.` };
+    if (type === "image" && alt.length < 2) return { items, error: `${n}: describe the picture (at least 2 characters). This helps blind visitors and Google.` };
     const r2 = SECONDS[type];
     const sec = o.seconds === undefined || o.seconds === null || o.seconds === "" ? r2.def : Number(o.seconds);
     if (!Number.isFinite(sec) || sec < r2.min || sec > r2.max) return { items, error: `${n}: time on screen must be between ${r2.min} and ${r2.max} seconds for ${type === "youtube" ? "a video" : "a picture"}.` };
@@ -67,7 +67,7 @@ export function validateItems(raw: unknown): { items: SlotItem[]; error?: string
   }
   return { items };
 }
-export const itemsSummary = (items: SlotItem[]) => items.map((x) => `${x.type === "youtube" ? "Video" : "Picture"}: ${x.src} — “${x.alt}” — ${itemSeconds(x)}s`).join("\n");
+export const itemsSummary = (items: SlotItem[]) => items.map((x) => `${x.type === "youtube" ? "Video" : "Picture"}: ${x.src}: “${x.alt}”: ${itemSeconds(x)}s`).join("\n");
 
 export function parseSlot(json: string | undefined | null): SlotData | null {
   if (!json) return null;

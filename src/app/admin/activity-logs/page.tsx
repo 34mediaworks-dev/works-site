@@ -27,13 +27,13 @@ export default async function History({ searchParams }: { searchParams: Promise<
         const diff = ent && m?.revertible ? diffSnaps(ent, m.before ?? null, m.after ?? null) : [];
         const isReverted = reverted.has(l.id), superseded = !!m?.revertible && latest.get(`${l.entity}|${m.ref}`) !== l.id;
         return <tr key={l.id}>
-          <td>{when(l.createdAt)}</td><td>{who ?? (l.userId ? `user ${l.userId}` : "—")}</td>
+          <td>{when(l.createdAt)}</td><td>{who ?? (l.userId ? `user ${l.userId}` : "-")}</td>
           <td><strong>{m?.label ?? l.action}</strong><br /><span style={{ color: "var(--mut)" }}>{ent ? `${ENTITY_NAME[ent]} · ${m?.revertOf ? "revert" : kind}` : l.action}{l.ip ? ` · ${l.ip}` : ""}</span></td>
           <td style={{ minWidth: "18rem" }}>
             {diff.length > 0 && <details><summary>Compare</summary>
               <div className="wrap-x"><table><thead><tr><th>Field</th><th>Before</th><th>After</th></tr></thead><tbody>{diff.map((d) => <tr key={d.field}><td>{d.field}</td><td><pre style={{ whiteSpace: "pre-wrap", margin: 0, font: "inherit", color: "#ff9a9a" }}>{d.before.slice(0, 1500)}</pre></td><td><pre style={{ whiteSpace: "pre-wrap", margin: 0, font: "inherit", color: "#9ae6a6" }}>{d.after.slice(0, 1500)}</pre></td></tr>)}</tbody></table></div></details>}
             {m?.revertible && (isReverted ? <span style={{ color: "var(--mut)" }}>Already reverted</span>
-              : <ActionButton action={revertLog} fields={{ id: String(l.id) }} label="Revert" okText="Reverted." confirm={`Revert “${m.label ?? l.action}” to how it was before ${when(l.createdAt)}?${superseded ? "\n\nNewer changes to this same item exist — they will be overwritten." : ""}\n\nThis will be logged and can be undone.`} />)}
+              : <ActionButton action={revertLog} fields={{ id: String(l.id) }} label="Revert" okText="Reverted." confirm={`Revert “${m.label ?? l.action}” to how it was before ${when(l.createdAt)}?${superseded ? "\n\nNewer changes to this same item exist, they will be overwritten." : ""}\n\nThis will be logged and can be undone.`} />)}
           </td></tr>; })}
       {!page.length && <tr><td colSpan={4}>No changes recorded yet. Every edit you make from now on appears here.</td></tr>}
     </tbody></table></div>

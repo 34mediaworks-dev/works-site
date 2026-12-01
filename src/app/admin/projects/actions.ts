@@ -35,7 +35,7 @@ export async function saveProject(_: ActionState, fd: FormData): Promise<ActionS
   try {
     if (v.id) {
       const [old] = await db().select({ slug: schema.projects.slug }).from(schema.projects).where(eq(schema.projects.id, v.id)).limit(1);
-      if (!old) return { error: "That project no longer exists — reload the page." };
+      if (!old) return { error: "That project no longer exists. Please reload the page." };
       before = await snapshot("project", v.id);
       await db().update(schema.projects).set(values).where(eq(schema.projects.id, v.id));
       if (old.slug !== v.slug) { // keep any media-slot setup attached to the renamed page
@@ -43,7 +43,7 @@ export async function saveProject(_: ActionState, fd: FormData): Promise<ActionS
         revalidatePath(`/work/${old.slug}`);
       }
     } else { const [r] = await db().insert(schema.projects).values(values).$returningId(); id = r.id; }
-  } catch (e) { return { error: isDuplicateKeyError(e) ? `The slug “${v.slug}” is already used by another project. Choose a different one.` : "Could not save — nothing was changed. Please try again." }; }
+  } catch (e) { return { error: isDuplicateKeyError(e) ? `The slug “${v.slug}” is already used by another project. Choose a different one.` : "Sorry, I could not save this. Nothing was changed. Please try again." }; }
   await recordChange(s.uid, "project", id!, before, await snapshot("project", id!), `Project “${v.title}”`);
   revalidatePath("/admin/projects"); revalidatePath("/admin/media"); revalidatePath("/work"); revalidatePath("/"); revalidatePath(`/work/${v.slug}`);
   return { ok: true, message: v.id ? `“${v.title}” updated.` : `“${v.title}” added${v.published ? " and live on the site" : " as a draft"}.` };
@@ -65,7 +65,7 @@ export async function togglePublished(_: ActionState, fd: FormData): Promise<Act
   const s = await requireAdmin(); const id = z.coerce.number().int().positive().safeParse(fd.get("id")); const published = fd.get("published") === "1";
   if (!id.success) return { error: "Invalid project." };
   const [p] = await db().select().from(schema.projects).where(eq(schema.projects.id, id.data)).limit(1);
-  if (!p) return { error: "That project no longer exists — reload the page." };
+  if (!p) return { error: "That project no longer exists. Please reload the page." };
   if (published && (!p.coverPath || !p.summary)) return { error: "Can't publish yet: add a cover image and a summary first (use Edit)." };
   const before = await snapshot("project", id.data);
   await db().update(schema.projects).set({ published }).where(eq(schema.projects.id, id.data));
@@ -78,7 +78,7 @@ export async function togglePublished(_: ActionState, fd: FormData): Promise<Act
 export async function importStarterProjects(_: ActionState, _fd: FormData): Promise<ActionState> {
   const s = await requireAdmin();
   const [existing] = await db().select({ id: schema.projects.id }).from(schema.projects).limit(1);
-  if (existing) return { error: "Projects are already editable — nothing to import." };
+  if (existing) return { error: "Projects are already editable, so there is nothing to import." };
   try {
     await db().insert(schema.projects).values(starter.map((p, i) => ({ slug: p.slug, title: p.title, client: p.client, summary: p.summary, body: p.body.join("\n\n"), coverPath: `/images/${p.cover}.webp`, coverAlt: p.alt, role: p.role, tags: p.tags.join(", "), published: true, sortOrder: i })));
   } catch { return { error: "Could not import the starter projects. Nothing was changed." }; }

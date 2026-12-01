@@ -21,8 +21,8 @@ export function SlotEditor({ name, items, mode, custom, library }: { name: strin
   return <form className="f" onSubmit={f.onSubmit} onChange={f.onChange} style={{ margin: "1rem 0 1.5rem" }}>
     <input type="hidden" name="name" value={name} />
     <input type="hidden" name="items" value={JSON.stringify(rows)} />
-    <p style={{ color: "var(--mut)", margin: 0 }}>{custom ? "Customised — this is what visitors see." : "Showing the original picture. Change anything below and press Save to customise it."}</p>
-    {rows.length === 0 && <p className="err">Nothing here yet — add a picture or video below, or press “Back to original”.</p>}
+    <p style={{ color: "var(--mut)", margin: 0 }}>{custom ? "Customised, this is what visitors see." : "Showing the original picture. Change anything below and press Save to customise it."}</p>
+    {rows.length === 0 && <p className="err">Nothing here yet, add a picture or video below, or press “Back to original”.</p>}
     {rows.map((r, i) => { const t = typeOf(r.src), lim = SECONDS[t]; return (
       <div key={i} style={{ display: "grid", gridTemplateColumns: "96px 1fr", gap: "1rem", border: "1px solid #222", borderRadius: ".75rem", padding: ".75rem" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -31,7 +31,7 @@ export function SlotEditor({ name, items, mode, custom, library }: { name: strin
           <strong>{i + 1}. {t === "youtube" ? "▶ Video" : "Picture"}</strong>
           <label><span>Link or path <Info text="A YouTube link (plays as a video) or a picture: an uploaded path like /uploads/… or an https:// link." /></span><input value={r.src} onChange={(e) => set(i, { src: e.target.value })} maxLength={500} required /></label>
           <label><span>Description <Info text={t === "youtube" ? "Title of the video, read out for blind visitors." : "Describes the picture for blind visitors and Google Images. Required."} /></span><input value={r.alt} onChange={(e) => set(i, { alt: e.target.value })} maxLength={300} /></label>
-          <label><span>Stays on screen for (seconds, {lim.min}–{lim.max}) <Info text={t === "youtube" ? "How long this video plays before the next item appears when the place is rotating. Videos start automatically, muted; visitors can tap to hear them. Minimum 30 seconds so there is time to watch." : "How long this picture is shown before the next item appears when the place is rotating. Ignored if only the first one is shown."} /></span>
+          <label><span>Stays on screen for (seconds, {lim.min}-{lim.max}) <Info text={t === "youtube" ? "How long this video plays before the next item appears when the place is rotating. Videos start automatically, muted; visitors can tap to hear them. Minimum 30 seconds so there is time to watch." : "How long this picture is shown before the next item appears when the place is rotating. Ignored if only the first one is shown."} /></span>
             <input type="number" min={lim.min} max={lim.max} step={1} value={r.seconds} onChange={(e) => set(i, { seconds: Number(e.target.value) })} /></label>
           <span style={{ display: "inline-flex", gap: ".5rem" }}>
             <button type="button" className="btn ghost" style={{ padding: ".1rem .7rem" }} onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move up">↑</button>

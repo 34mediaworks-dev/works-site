@@ -24,7 +24,7 @@ export async function uploadMedia(_: ActionState, fd: FormData): Promise<ActionS
   const file = fd.get("file");
   const alt = z.string().trim().min(5).max(300).safeParse(fd.get("alt"));
   if (!(file instanceof File) || file.size === 0) return { error: "Choose an image file first." };
-  if (!alt.success) return { error: "Describe the image in at least 5 characters (this is its alt text) — at least 5 characters, up to 300." };
+  if (!alt.success) return { error: "Describe the image in at least 5 characters (this is its alt text). Use between 5 and 300 characters." };
   const ext = MIME_EXT[file.type];
   if (!ext) return { error: "Only JPEG, PNG, WebP or GIF images are allowed." };
   if (file.size > MAX_BYTES) return { error: "That file is larger than 8 MB. Please use a smaller image." };
@@ -46,7 +46,7 @@ export async function uploadMedia(_: ActionState, fd: FormData): Promise<ActionS
       await writeFile(path.join(UPLOAD_DIR, filename), bytes);
       publicPath = `/uploads/${filename}`;
     }
-  } catch { return { error: "The file couldn't be stored (storage is unavailable or read-only). Nothing was uploaded — please try again in a minute." }; }
+  } catch { return { error: "The file couldn't be stored (storage is unavailable or read-only). Nothing was uploaded. Please try again in a minute." }; }
   const [row] = await db().insert(schema.media).values({ path: publicPath, alt: alt.data, mime: file.type }).$returningId();
   await logActivity(s.uid, "media.upload", "media", row.id, { path: publicPath });
   revalidatePath("/admin/media");

@@ -4,7 +4,7 @@ import Script from "next/script";
 const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID;
 
 /**
- * Google Tag Manager — stays fully inert until NEXT_PUBLIC_GTM_ID is set, so the site works
+ * Google Tag Manager, stays fully inert until NEXT_PUBLIC_GTM_ID is set, so the site works
  * fine without it (local dev, or before a container exists). Render this once, early, in the
  * root layout. GoogleTagManagerNoscript must also be rendered right after the opening <body>
  * tag, for visitors with JavaScript disabled.
@@ -36,7 +36,7 @@ export function GoogleTagManagerNoscript() {
 
 /**
  * Pushes a custom event onto the dataLayer for GTM to pick up (create a Trigger on this event
- * name in your GTM container, then attach whatever Tag — e.g. a GA4 event — should fire on it).
+ * name in your GTM container, then attach whatever Tag, e.g. a GA4 event, should fire on it).
  * No-op if GTM hasn't loaded (no container ID set, or script still loading).
  */
 export function pushDataLayerEvent(event: string, params?: Record<string, unknown>) {

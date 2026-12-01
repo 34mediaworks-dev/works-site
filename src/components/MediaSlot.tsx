@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { itemSeconds, youTubeId, type SlotData } from "@/lib/slots";
 
 /**
- * Shows an admin-managed picture or YouTube video, or rotates through several — each item stays for its own
+ * Shows an admin-managed picture or YouTube video, or rotates through several, each item stays for its own
  * number of seconds (set in Admin → Media). Videos start automatically (muted, because browsers block sound
  * until the visitor taps) and play for their set time before the next item appears.
  * `ratio` (e.g. "16/9") sizes the box itself; omit it when a parent already gives the box its size (hero figures).

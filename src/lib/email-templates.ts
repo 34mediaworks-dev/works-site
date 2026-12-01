@@ -21,7 +21,7 @@ function layout(b: Brand, o: { preheader: string; eyebrow: string; title: string
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${esc(o.preheader)}&#8199;&#847;&#8199;&#847;&#8199;&#847;</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${PAPER}"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid ${LINE}">
-<tr><td style="background:#000000;padding:28px 36px"><a href="${esc(b.siteUrl)}" style="font:700 28px ${SANS};letter-spacing:.02em;color:${RED};text-decoration:none">${esc(b.name)}</a><div style="font:italic 14px ${SERIF};color:#9a9893;margin-top:4px">Film · Photography · Digital — by ${esc(b.person)}</div></td></tr>
+<tr><td style="background:#000000;padding:28px 36px"><a href="${esc(b.siteUrl)}" style="font:700 28px ${SANS};letter-spacing:.02em;color:${RED};text-decoration:none">${esc(b.name)}</a><div style="font:italic 14px ${SERIF};color:#9a9893;margin-top:4px">Film, Photography and Digital by ${esc(b.person)}</div></td></tr>
 <tr><td style="height:3px;background:${RED};line-height:3px;font-size:3px">&nbsp;</td></tr>
 <tr><td style="padding:36px 36px 12px"><div style="font:italic 15px ${SERIF};color:${GOLD};margin-bottom:8px">${esc(o.eyebrow)}</div><h1 style="margin:0 0 18px;font:400 30px/1.2 ${SERIF};color:${INK}">${o.title}</h1>${o.body}</td></tr>
 <tr><td style="padding:12px 36px 32px"><div style="border-top:1px solid ${LINE};padding-top:20px;font:14px/1.7 ${SANS};color:${MUTED}">
@@ -39,12 +39,12 @@ const steps = (items: string[]) => `<table role="presentation" width="100%" cell
 export function clientConfirmationMail(b: Brand, e: EnquiryMail): Mail {
   const cb = e.kind === "callback";
   const first = e.name.trim().split(/\s+/)[0] || "there";
-  const subject = cb ? `We'll call you back — ${e.reference}` : `We received your enquiry — ${e.reference}`;
+  const subject = cb ? `Your callback request ${e.reference}` : `I received your enquiry ${e.reference}`;
   const lead = cb
     ? p(`Thank you for asking for a call. ${e.phone ? `I'll ring you on <strong>${esc(e.phone)}</strong> as soon as I can` : `I haven't got a phone number from you, so please reply to this email with the best number and time to reach you`}, usually within one working day.`)
     : p(`Thank you for getting in touch. Your enquiry has reached me and I'll reply personally, usually within one working day.`);
   const body = `${p(`Hi ${esc(first)},`)}${lead}
-<div style="background:${PAPER};border-left:4px solid ${RED};border-radius:6px;padding:16px 20px;margin:0 0 24px"><div style="font:600 12px ${SANS};letter-spacing:.08em;text-transform:uppercase;color:${MUTED}">Your reference</div><div style="font:700 22px ${SANS};letter-spacing:.04em;color:${INK};margin-top:2px">${esc(e.reference)}</div><div style="font:13px ${SANS};color:${MUTED};margin-top:2px">Please quote this if you write to us again.</div></div>
+<div style="background:${PAPER};border-left:4px solid ${RED};border-radius:6px;padding:16px 20px;margin:0 0 24px"><div style="font:600 12px ${SANS};letter-spacing:.08em;text-transform:uppercase;color:${MUTED}">Your reference</div><div style="font:700 22px ${SANS};letter-spacing:.04em;color:${INK};margin-top:2px">${esc(e.reference)}</div><div style="font:13px ${SANS};color:${MUTED};margin-top:2px">Please mention it if you write to me again.</div></div>
 <h2 style="margin:0 0 4px;font:400 20px ${SERIF};color:${INK}">What happens next</h2>
 ${steps(cb ? ["I review your request and the details you sent.", "I call you back to understand your idea, timeline and budget.", "If we're a good fit, I send a written proposal before any work begins."] : ["I read your message and review the details you sent.", "I reply with questions or suggest a short call to talk it through.", "If we're a good fit, I send a written proposal before any work begins."])}
 <h2 style="margin:8px 0 8px;font:400 20px ${SERIF};color:${INK}">A copy of what you sent</h2>
@@ -53,20 +53,20 @@ ${p(`Want to move faster? Pick a time that suits you:`)}
 <div style="margin:0 0 20px">${b.bookingUrl ? button(b.bookingUrl, "Book a call") : ""}${button(`https://wa.me/${digits(b.phone)}?text=${encodeURIComponent(`Hello ${b.person}, this is ${e.name}. My enquiry reference is ${e.reference}.`)}`, "Message on WhatsApp", false)}</div>
 ${p(`Warm regards,<br><strong>${esc(b.person)}</strong><br><span style="color:${MUTED}">${esc(b.name)}</span>`)}`;
   const text = `Hi ${first},\n\n${cb ? "Thank you for asking for a call. " + (e.phone ? `I'll ring you on ${e.phone}` : "Please reply with the best phone number and time to reach you") + ", usually within one working day." : "Thank you for getting in touch. I'll reply personally, usually within one working day."}\n\nYour reference: ${e.reference}\n\nWhat you sent:\n${e.service ? "Service: " + e.service + "\n" : ""}${e.message}\n\n${b.bookingUrl ? "Book a call: " + b.bookingUrl + "\n" : ""}WhatsApp: https://wa.me/${digits(b.phone)}\n\n${b.person}\n${b.name} · ${b.email} · ${b.phone}\n${b.siteUrl}`;
-  return { subject, text, html: layout(b, { preheader: cb ? `Reference ${e.reference} — I'll call you back soon.` : `Reference ${e.reference} — I'll reply personally within one working day.`, eyebrow: cb ? "Callback requested" : "Enquiry received", title: cb ? `We&rsquo;ll call you <em>back</em>` : `Thank you, <em>${esc(first)}</em>`, body, footerNote: "You're receiving this because you sent a request through our website." }) };
+  return { subject, text, html: layout(b, { preheader: cb ? `Your reference is ${e.reference}. I'll call you back soon.` : `Your reference is ${e.reference}. I'll reply personally within one working day.`, eyebrow: cb ? "Callback requested" : "Enquiry received", title: cb ? `I&rsquo;ll call you <em>back</em>` : `Thank you, <em>${esc(first)}</em>`, body, footerNote: "You are receiving this because you sent a request through my website." }) };
 }
 
 /** Sent to the owner when a new enquiry/callback arrives. Reply goes straight to the visitor (set as reply-to). */
 export function ownerAlertMail(b: Brand, e: EnquiryMail): Mail {
   const cb = e.kind === "callback";
-  const subject = `${cb ? "📞 Callback request" : "New enquiry"} from ${e.name} — ${e.reference}`;
-  const body = `${p(cb ? `<strong>${esc(e.name)}</strong> would like a <strong>callback</strong>.${e.phone ? "" : " <span style=\"color:" + RED + "\">No phone number was given — reply by email.</span>"}` : `<strong>${esc(e.name)}</strong> sent a new project enquiry.`)}
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px">${row("Reference", `<strong>${esc(e.reference)}</strong>`)}${row("Type", cb ? "Callback request" : "Project enquiry")}${row("Name", esc(e.name))}${row("Email", `<a href="mailto:${esc(e.email)}" style="color:${RED}">${esc(e.email)}</a>`)}${row("Phone", e.phone ? `<a href="tel:${esc(e.phone.replace(/\s/g, ""))}" style="color:${RED}">${esc(e.phone)}</a>` : "—")}${row("Service", e.service ? esc(e.service) : "—")}${row("Received", esc(when(e.createdAt)))}</table>
+  const subject = `${cb ? "Callback request" : "New enquiry"} from ${e.name} (${e.reference})`;
+  const body = `${p(cb ? `<strong>${esc(e.name)}</strong> would like a <strong>callback</strong>.${e.phone ? "" : " <span style=\"color:" + RED + "\">No phone number was given, so please reply by email.</span>"}` : `<strong>${esc(e.name)}</strong> sent a new project enquiry.`)}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px">${row("Reference", `<strong>${esc(e.reference)}</strong>`)}${row("Type", cb ? "Callback request" : "Project enquiry")}${row("Name", esc(e.name))}${row("Email", `<a href="mailto:${esc(e.email)}" style="color:${RED}">${esc(e.email)}</a>`)}${row("Phone", e.phone ? `<a href="tel:${esc(e.phone.replace(/\s/g, ""))}" style="color:${RED}">${esc(e.phone)}</a>` : "-")}${row("Service", e.service ? esc(e.service) : "-")}${row("Received", esc(when(e.createdAt)))}</table>
 <div style="font:600 12px ${SANS};letter-spacing:.08em;text-transform:uppercase;color:${MUTED};margin-bottom:6px">Message</div>
 <div style="background:${PAPER};border-radius:8px;padding:16px 20px;font:15px/1.7 ${SANS};color:${INK};white-space:pre-wrap;margin-bottom:24px">${esc(e.message)}</div>
 <div>${button(`mailto:${e.email}?subject=${encodeURIComponent("Re: your enquiry " + e.reference)}`, "Reply by email")}${e.phone ? button(`tel:${e.phone.replace(/\s/g, "")}`, "Call now", false) : ""}${e.phone ? button(`https://wa.me/${digits(e.phone)}`, "WhatsApp", false) : ""}${button(`${b.siteUrl}/admin/enquiries`, "Open in admin", false)}</div>`;
-  const text = `${cb ? "CALLBACK REQUEST" : "New enquiry"} ${e.reference}\n\nName: ${e.name}\nEmail: ${e.email}\nPhone: ${e.phone || "—"}\nService: ${e.service || "—"}\nReceived: ${when(e.createdAt)}\n\n${e.message}\n\nOpen in admin: ${b.siteUrl}/admin/enquiries`;
-  return { subject, text, html: layout(b, { preheader: `${e.name}: ${e.message.slice(0, 90)}`, eyebrow: cb ? "Callback request" : "New enquiry", title: cb ? `Call <em>${esc(e.name)}</em> back` : `A new enquiry from <em>${esc(e.name)}</em>`, body, footerNote: "Internal notification — sent to the alert address in Admin → Settings." }) };
+  const text = `${cb ? "CALLBACK REQUEST" : "New enquiry"} ${e.reference}\n\nName: ${e.name}\nEmail: ${e.email}\nPhone: ${e.phone || "-"}\nService: ${e.service || "-"}\nReceived: ${when(e.createdAt)}\n\n${e.message}\n\nOpen in admin: ${b.siteUrl}/admin/enquiries`;
+  return { subject, text, html: layout(b, { preheader: `${e.name}: ${e.message.slice(0, 90)}`, eyebrow: cb ? "Callback request" : "New enquiry", title: cb ? `Call <em>${esc(e.name)}</em> back` : `A new enquiry from <em>${esc(e.name)}</em>`, body, footerNote: "This message was sent to your alert address in Admin, Settings." }) };
 }
 
 /** The "Send a test email" button in Admin → Settings. */
@@ -74,5 +74,5 @@ export function testMail(b: Brand, to: string): Mail {
   const body = `${p(`If you can read this, your email connection works. Enquiry confirmations to visitors and new-enquiry alerts to you will be delivered like this.`)}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px">${row("Sent to", esc(to))}${row("Sent at", esc(when()))}${row("Website", esc(b.siteUrl))}</table>
 ${p(`Tip: if this landed in spam, mark it &ldquo;Not spam&rdquo; so future alerts reach your inbox.`)}`;
-  return { subject: `Test email from ${b.name} — your email connection works`, text: `Your email connection works. Sent to ${to} at ${when()}.`, html: layout(b, { preheader: "Your email connection is working.", eyebrow: "Connection test", title: `Email is <em>working</em>`, body, footerNote: "Internal test message from Admin → Settings." }) };
+  return { subject: `Test email from ${b.name}: your email is working`, text: `Your email connection works. Sent to ${to} at ${when()}.`, html: layout(b, { preheader: "Your email connection is working.", eyebrow: "Connection test", title: `Email is <em>working</em>`, body, footerNote: "Test message from Admin, Settings." }) };
 }

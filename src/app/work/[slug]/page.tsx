@@ -25,7 +25,7 @@ export default async function Project({ params }: Props) {
     {slot
       ? <div style={{ borderRadius: "1.25rem", overflow: "hidden" }}><MediaSlot data={slot} ratio="16/9" priority /></div>
       : <Image src={p.cover} alt={p.alt} width={d.width} height={d.height} priority style={{ borderRadius: "1.25rem", width: "100%", height: "auto" }} sizes="100vw" />}
-    {!slot && ytId && <div style={{ marginTop: "1rem", borderRadius: "1.25rem", overflow: "hidden" }}><MediaSlot data={{ mode: "static", interval: 5, items: [{ type: "youtube", src: p.videoUrl, alt: `${p.title} — film` }] }} ratio="16/9" /></div>}
+    {!slot && ytId && <div style={{ marginTop: "1rem", borderRadius: "1.25rem", overflow: "hidden" }}><MediaSlot data={{ mode: "static", interval: 5, items: [{ type: "youtube", src: p.videoUrl, alt: `${p.title}, film` }] }} ratio="16/9" /></div>}
     {!slot && p.videoUrl && !ytId && <p style={{ marginTop: "1rem" }}><a className="btn ghost" href={p.videoUrl} target="_blank" rel="noopener noreferrer">Watch the film →</a></p>}
     <section className="prose"><h2>About the project</h2>{p.body.map((t, i) => <p key={i}>{t}</p>)}
       {p.role && <><h3>Creative contribution</h3><p>{p.role}</p></>}

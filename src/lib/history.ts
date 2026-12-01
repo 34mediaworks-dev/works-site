@@ -50,9 +50,9 @@ export async function revertChange(logId: number, userId: number): Promise<Rever
   const [done] = await db().select({ id: schema.activityLogs.id }).from(schema.activityLogs).where(and(gt(schema.activityLogs.id, logId), sql`JSON_EXTRACT(${schema.activityLogs.meta}, '$.revertOf') = ${logId}`)).limit(1);
   if (done) return { error: "This change was already reverted." };
   const current = await snapshot(entity, m.ref);
-  if (sameSnap(current, m.before ?? null)) return { error: "Nothing to revert — it already matches the earlier version." };
+  if (sameSnap(current, m.before ?? null)) return { error: "There is nothing to revert. It already matches the earlier version." };
   try { await apply(entity, m.ref, m.before ?? null); }
-  catch { return { error: "Couldn't restore it — something that depends on it changed (for example another item now uses the same web address). Nothing was changed." }; }
+  catch { return { error: "Couldn't restore it because something that depends on it changed (for example another item now uses the same web address). Nothing was changed." }; }
   await recordChange(userId, entity, m.ref, current, await snapshot(entity, m.ref), `Reverted: ${m.label ?? entity}`, { revertOf: logId });
   revalidatePath("/", "layout");
   return { ok: true, message: `Restored the earlier version of ${m.label ?? "that item"}.` };

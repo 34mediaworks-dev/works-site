@@ -12,7 +12,7 @@ export async function saveContent(_: ActionState, fd: FormData): Promise<ActionS
   if (!(key in CONTENT)) return { error: "Unknown content block." };
   const def = CONTENT[key as ContentKey];
   const value = String(fd.get("value") ?? "").trim();
-  if (value.length < 5) return { error: "This can't be empty or just a few letters — write at least 5 characters." };
+  if (value.length < 5) return { error: "This can't be empty or just a few letters. Please write at least 5 characters." };
   const max = key.startsWith("legal.") ? 30000 : def.long ? 8000 : 300;
   if (value.length > max) return { error: `Too long: this field allows up to ${max} characters (you have ${value.length}).` };
   if (key === "home.numbers") { const r = parseNumbers(value); if (r.error) return { error: r.error }; }
