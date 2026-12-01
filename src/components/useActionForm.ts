@@ -7,7 +7,8 @@ export type FormResult = { ok?: boolean; error?: string; message?: string };
  * `resetOnSuccess` clears the form after a successful "add" so the same entry can't be submitted twice.
  */
 export function useActionForm<S extends FormResult>(action: (prev: S, fd: FormData) => Promise<S>, initial: S, opts: { resetOnSuccess?: boolean } = {}) {
-  const [state, run, pending] = useActionState(action, initial);
+  const [raw, run, pending] = useActionState(action as unknown as (prev: FormResult, fd: FormData) => Promise<FormResult>, initial as FormResult);
+  const state = raw as S;
   const [stale, setStale] = useState(false);
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => { if (state.ok && opts.resetOnSuccess) ref.current?.reset(); }, [state, opts.resetOnSuccess]);
