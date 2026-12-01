@@ -15,6 +15,15 @@ export const metadata: Metadata = {
   metadataBase: new URL(base),
   title: { default: ".WORKS | Film, Photography, Digital by Yogeshwar R", template: "%s | .WORKS" },
   description: SITE.tagline,
+  icons: {
+    icon: [
+      { url: "/brand/favicon-v2.ico?v=2", sizes: "48x48" },
+      { url: "/brand/icon-32.png?v=2", sizes: "32x32", type: "image/png" },
+      { url: "/brand/icon-192.png?v=2", sizes: "192x192", type: "image/png" },
+    ],
+    shortcut: "/brand/favicon-v2.ico?v=2",
+    apple: [{ url: "/brand/apple-touch.png?v=2", sizes: "180x180", type: "image/png" }],
+  },
   openGraph: { siteName: ".WORKS", type: "website", locale: "en_IN" },
 };
 const nav = [["/about", "About"], ["/work", "Work"], ["/services", "Services"], ["/contact", "Contact"]];
