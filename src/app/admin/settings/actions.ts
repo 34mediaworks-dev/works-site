@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { requireAdmin, logActivity } from "@/lib/auth";
 import { sendEmail, getBrand } from "@/lib/email";
-import { testMail } from "@/lib/email-templates";
+import { testMail, clientConfirmationMail, ownerAlertMail, type EnquiryMail } from "@/lib/email-templates";
 import { recordChange, snapshot } from "@/lib/history";
 import { SETTING_FIELDS, getSetting } from "@/lib/content";
 import { isEmail, isPhone, isHttpsUrl, isInstagramUrl } from "@/lib/validate";
@@ -43,4 +43,25 @@ export async function sendTestEmail(_: ActionState, _fd: FormData): Promise<Acti
   const r = await sendEmail(to, m.subject, m.html, { text: m.text });
   await logActivity(s.uid, "email.test", "email", undefined, { to, ok: r.ok });
   return r.ok ? { ok: true, message: `Sent to ${to} — check that inbox (and spam).` } : { error: `Couldn't send: ${r.error}` };
+}
+
+/** Sends the three real email designs (visitor enquiry, visitor callback, your alert) with made-up details, so you can see exactly what clients receive. */
+export async function sendSampleEmails(_: ActionState, _fd: FormData): Promise<ActionState> {
+  const s = await requireAdmin(["owner"]);
+  const to = (await getSetting("owner_notify_email")) || process.env.OWNER_NOTIFY_EMAIL || "";
+  if (!to) return { error: "No alert email is set. Add one under “Where new-enquiry alerts go” above, then try again." };
+  const b = await getBrand();
+  const base: EnquiryMail = { reference: "WRK-SAMPLE-0001", kind: "enquiry", name: "Asha Rao", email: to, phone: "+91 98450 12345", service: "Documentary filmmaking", message: "Hi, we’d like a 5-minute film about our family-run organic farm. Could we talk this week about timelines and budget?", createdAt: new Date() };
+  const mails = [
+    { tag: "Client email — project enquiry", m: clientConfirmationMail(b, base), reply: b.email },
+    { tag: "Client email — callback request", m: clientConfirmationMail(b, { ...base, kind: "callback" }), reply: b.email },
+    { tag: "Your alert — new enquiry", m: ownerAlertMail(b, base), reply: to },
+  ];
+  let sent = 0, firstErr = "";
+  for (const x of mails) {
+    const r = await sendEmail(to, `[SAMPLE] ${x.m.subject}`, x.m.html, { text: x.m.text, replyTo: x.reply });
+    if (r.ok) sent++; else if (!firstErr) firstErr = r.error;
+  }
+  await logActivity(s.uid, "email.samples", "email", undefined, { to, sent });
+  return sent === mails.length ? { ok: true, message: `Sent ${sent} sample emails to ${to} — check that inbox (and spam).` } : { error: `Only ${sent} of ${mails.length} sent. ${firstErr}` };
 }

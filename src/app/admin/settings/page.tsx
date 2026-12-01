@@ -11,7 +11,7 @@ import { requireAdmin } from "@/lib/auth";
 import { SITE } from "@/content/site";
 import { seoId } from "@/lib/admin-index";
 import { PAGE_NAMES, SEO_DEFAULTS, getAllSeo, getSettings, SEO_PATHS } from "@/lib/content";
-import { sendTestEmail } from "./actions";
+import { sendTestEmail, sendSampleEmails } from "./actions";
 type Row = { name: string; state: "ok" | "warn" | "info"; detail: string; help: string; link?: [string, string] };
 const dot = { ok: "● Connected", warn: "▲ Needs attention", info: "○ Info" } as const;
 export default async function Settings() {
@@ -44,7 +44,7 @@ export default async function Settings() {
     <h2 id="integrations" style={{ fontSize: "1.5rem", marginTop: "3rem" }}>Connections &amp; integrations <Info text="A health view of every service the website depends on. Green = working, amber = needs your attention. Secrets are never shown here." /></h2>
     <div className="wrap-x"><table><thead><tr><th>Service</th><th>Status<Info text="Based on what is configured on the server right now." /></th><th>Details</th></tr></thead><tbody>
       {rows.map((r) => <tr key={r.name}><td>{r.name}<Info text={r.help} /></td><td style={{ color: r.state === "ok" ? "#7bd88f" : r.state === "warn" ? "#ffb347" : "var(--mut)", whiteSpace: "nowrap" }}>{dot[r.state]}</td><td>{r.detail}{r.link && <> · <a href={r.link[0]} target="_blank" rel="noopener noreferrer">{r.link[1]} ↗</a></>}</td></tr>)}</tbody></table></div>
-    {owner && <p style={{ marginTop: "1rem" }}><ActionButton action={sendTestEmail} fields={{}} label="Send a test email" confirm="Send a short test email to your alert address?" /><Info text="Proves that email really works: sends a one-line message to the address in “Where new-enquiry alerts go”. Check that inbox (and spam)." /></p>}
+    {owner && <p style={{ marginTop: "1rem" }}><ActionButton action={sendTestEmail} fields={{}} label="Send a test email" confirm="Send a short test email to your alert address?" /><Info text="Proves that email really works: sends a one-line message to the address in “Where new-enquiry alerts go”. Check that inbox (and spam)." />{" "}<ActionButton action={sendSampleEmails} fields={{}} label="Send sample emails" confirm="Send 3 sample emails (client enquiry, client callback, your alert) to your alert address?" /><Info text="Sends the three real email designs with made-up details to your alert address, so you can see exactly what a client and you receive. Subjects start with [SAMPLE]." /></p>}
 
     <h2 style={{ fontSize: "1.5rem", marginTop: "3rem" }}>How pages look in Google &amp; when shared <Info text="Optional. For each page you can set the title, description and picture shown in search results and in WhatsApp/Instagram/LinkedIn link previews. Leave everything blank and the site uses good automatic ones (shown greyed out)." /></h2>
     {SEO_PATHS.map((p) => <details key={p} id={seoId(p)} style={{ borderTop: "1px solid #222", padding: ".75rem 0" }}><summary>{PAGE_NAMES[p] ?? p}</summary><SeoForm path={p} auto={SEO_DEFAULTS[p]} row={seo.find((r) => r.path === p)} /></details>)}
